@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import PostCard from '../../../components/PostCard.astro';
+import { getSortedPosts } from '../../../lib/blog';
+import { t } from '../../../i18n/utils';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  const tags = new Set<string>();
+  for (const post of posts) {
+    if (post.data.draft) continue;
+    for (const tag of post.data.tags) tags.add(tag);
+  }
+  return [...tags].map((tag) => ({ params: { tag }, props: { tag } }));
+}
+
+interface Props {
+  tag: string;
+}
+
+const { tag } = Astro.props;
+const posts = getSortedPosts((await getCollection('blog')).filter((post) => post.data.tags.includes(tag)));
+---
+
+<Base title={`Tagged: ${tag} — Blog`} description={`Posts tagged ${tag}`} locale="en">
+  <main class="py-12">
+    <h1 class="text-2xl font-bold">{t('en', 'blog.tagged')}: {tag}</h1>
+    <div class="mt-8 flex flex-col gap-8">
+      {posts.map((post) => <PostCard post={post} locale="en" />)}
+    </div>
+    <p class="mt-10">
+      <a href="/blog" class="text-sm text-(--accent)">&larr; {t('en', 'blog.backToBlog')}</a>
+    </p>
+  </main>
+</Base>

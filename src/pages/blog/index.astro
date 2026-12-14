@@ -1,0 +1,22 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getSortedPosts } from '../../lib/blog';
+import { t } from '../../i18n/utils';
+
+const posts = getSortedPosts(await getCollection('blog'));
+---
+
+<Base title={`Blog — Mingjing Liang`} description="Writing on autonomous driving, photography, and life." locale="en">
+  <main class="py-12">
+    <h1 class="text-3xl font-bold">Blog</h1>
+    <div class="mt-8 flex flex-col gap-8">
+      {posts.length === 0 ? (
+        <p class="text-(--muted)">{t('en', 'blog.noPosts')}</p>
+      ) : (
+        posts.map((post) => <PostCard post={post} locale="en" />)
+      )}
+    </div>
+  </main>
+</Base>

@@ -6,9 +6,10 @@ import LangToggle from './LangToggle.astro';
 
 interface Props {
   locale: Locale;
+  translationUrl?: string;
 }
 
-const { locale } = Astro.props;
+const { locale, translationUrl } = Astro.props;
 const links = [
   { label: t(locale, 'nav.home'), href: locale === 'zh' ? '/zh/' : '/' },
   { label: t(locale, 'nav.cv'), href: getLocalizedPath('/cv', locale) },
@@ -34,7 +35,7 @@ const links = [
       ))}
     </div>
     <div class="flex items-center gap-1">
-      <LangToggle locale={locale} />
+      <LangToggle locale={locale} translationUrl={translationUrl} />
       <ThemeToggle locale={locale} />
     </div>
   </nav>
