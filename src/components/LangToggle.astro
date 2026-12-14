@@ -1,0 +1,22 @@
+---
+import { t, getLocalizedPath } from '../i18n/utils';
+import type { Locale } from '../i18n/config';
+
+interface Props {
+  locale: Locale;
+  translationUrl?: string;
+}
+
+const { locale, translationUrl } = Astro.props;
+const other = locale === 'en' ? 'zh' : 'en';
+const href = translationUrl ?? getLocalizedPath(Astro.url.pathname, other);
+const label = locale === 'en' ? '中文' : 'EN';
+---
+
+<a
+  href={href}
+  aria-label={t(locale, 'lang.toggleLabel')}
+  class="inline-flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-sm font-medium text-(--muted) transition-colors hover:text-(--fg)"
+>
+  {label}
+</a>

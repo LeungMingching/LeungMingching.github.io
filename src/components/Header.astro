@@ -1,0 +1,41 @@
+---
+import { t, getLocalizedPath } from '../i18n/utils';
+import type { Locale } from '../i18n/config';
+import ThemeToggle from './ThemeToggle.astro';
+import LangToggle from './LangToggle.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const links = [
+  { label: t(locale, 'nav.home'), href: locale === 'zh' ? '/zh/' : '/' },
+  { label: t(locale, 'nav.cv'), href: getLocalizedPath('/cv', locale) },
+  { label: t(locale, 'nav.photos'), href: getLocalizedPath('/photos', locale) },
+  { label: t(locale, 'nav.blog'), href: getLocalizedPath('/blog', locale) },
+];
+---
+
+<header class="sticky top-0 z-10 border-b border-(--fg)/10 bg-(--bg)/80 backdrop-blur print:hidden">
+  <nav class="mx-auto flex h-14 max-w-3xl items-center gap-6 px-4">
+    <a href={links[0].href} class="font-(--font-display) text-sm font-bold tracking-tight text-(--fg) hover:text-(--accent)">
+      {t(locale, 'site.title')}
+    </a>
+    <div class="flex flex-1 items-center gap-5">
+      {links.slice(1).map((link) => (
+        <a
+          href={link.href}
+          class="text-sm text-(--muted) transition-colors hover:text-(--fg)"
+          aria-label={link.label}
+        >
+          {link.label}
+        </a>
+      ))}
+    </div>
+    <div class="flex items-center gap-1">
+      <LangToggle locale={locale} />
+      <ThemeToggle locale={locale} />
+    </div>
+  </nav>
+</header>

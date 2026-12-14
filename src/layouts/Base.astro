@@ -1,16 +1,22 @@
 ---
+import '../styles/global.css';
+import '@fontsource-variable/space-grotesk';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { t } from '../i18n/utils';
+import type { Locale } from '../i18n/config';
+
 interface Props {
   title: string;
   description: string;
+  locale: Locale;
 }
 
-const { title, description } = Astro.props;
-import '../styles/global.css';
-import '@fontsource-variable/space-grotesk';
+const { title, description, locale } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale === 'zh' ? 'zh-CN' : 'en'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -30,8 +36,10 @@ import '@fontsource-variable/space-grotesk';
     </script>
   </head>
   <body>
+    <Header locale={locale} />
     <div class="mx-auto max-w-3xl px-4">
       <slot />
+      <Footer locale={locale} />
     </div>
   </body>
 </html>
