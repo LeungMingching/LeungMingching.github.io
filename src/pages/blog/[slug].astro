@@ -20,10 +20,11 @@ interface Props {
 const { post } = Astro.props;
 const { Content } = await render(post);
 const allPosts = await getCollection('blog');
-const locale: Locale = 'en';
-const other: Locale = 'zh';
+const locale: Locale = post.data.lang;
+const other: Locale = locale === 'en' ? 'zh' : 'en';
 const translated = findTranslation(allPosts, post);
 const translationUrl = translated ? `/blog/${translated.id}` : getLocalizedPath('/blog', other);
+const translatedLabel = translated?.data.lang === 'zh' ? '中文' : 'English';
 const sortedTags = [...post.data.tags].sort();
 ---
 
@@ -33,7 +34,7 @@ const sortedTags = [...post.data.tags].sort();
       <header>
         <p class="text-xs text-(--muted)">
           <time datetime={post.data.pubDate.toISOString()}>
-            {t(locale, 'blog.published')} {post.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+            {t(locale, 'blog.published')} {post.data.pubDate.toLocaleDateString(locale === 'zh' ? 'zh-CN' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
           </time>
         </p>
         <h1 class="mt-2 text-3xl font-bold">{post.data.title}</h1>
@@ -44,7 +45,7 @@ const sortedTags = [...post.data.tags].sort();
       {translated && (
         <p class="my-6 rounded-md border border-(--accent)/40 bg-(--accent)/10 px-4 py-3 text-sm">
           {t(locale, 'blog.readTranslation')}
-          <a href={`/blog/${translated.id}`} class="font-semibold">中文</a>
+          <a href={`/blog/${translated.id}`} class="font-semibold">{translatedLabel}</a>
         </p>
       )}
       <div class="mt-8 leading-relaxed [&_h2]:mt-10 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mt-8 [&_h3]:font-semibold [&_p]:my-4 [&_ul]:my-4 [&_ul]:list-disc [&_ul]:pl-6 [&_pre]:my-4 [&_pre]:overflow-x-auto [&_pre]:rounded-md [&_pre]:bg-(--fg)/5 [&_pre]:p-4 [&_code]:text-sm [&_blockquote]:my-4 [&_blockquote]:border-l-2 [&_blockquote]:border-(--accent)/50 [&_blockquote]:pl-4 [&_blockquote]:text-(--muted) [&_img]:my-6 [&_img]:rounded-lg">

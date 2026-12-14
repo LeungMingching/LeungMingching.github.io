@@ -20,5 +20,11 @@ export function getAllTags(posts: BlogPost[]): string[] {
 export function findTranslation(posts: BlogPost[], post: BlogPost): BlogPost | undefined {
   const key = post.data.translationKey;
   if (!key) return undefined;
-  return posts.find((other) => other !== post && other.data.translationKey === key && other.data.lang !== post.data.lang);
+  return posts.find(
+    (other) =>
+      !other.data.draft &&
+      other !== post &&
+      other.data.translationKey === key &&
+      other.data.lang !== post.data.lang,
+  );
 }

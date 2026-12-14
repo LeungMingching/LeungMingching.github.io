@@ -2,9 +2,10 @@
 title: 大规模数据流水线的几点经验
 description: 从袋数据到数十亿高质量片段:数据闭环的一些工程思考。
 pubDate: 2026-12-15
+draft: true
 tags: [tech, data-pipeline]
 lang: zh
-draft: true
+
 ---
 
 这篇是草稿,发布前请梁铭靖审校中文内容。(This is a placeholder draft awaiting the site owner's review of the Chinese copy.)

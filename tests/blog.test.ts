@@ -44,6 +44,12 @@ describe('findTranslation', () => {
     const b = makePost('b', { lang: 'en', translationKey: 'y', pubDate: new Date() });
     expect(findTranslation([b] as never, a as never)).toBeUndefined();
   });
+
+  it('ignores a draft translation pair — never links to an unpublished page', () => {
+    const published = makePost('hello', { lang: 'en', translationKey: 'hello', pubDate: new Date() });
+    const draftPair = makePost('ni-hao', { lang: 'zh', translationKey: 'hello', pubDate: new Date(), draft: true });
+    expect(findTranslation([published, draftPair] as never, published as never)).toBeUndefined();
+  });
 });
 
 describe('getSortedPosts', () => {
