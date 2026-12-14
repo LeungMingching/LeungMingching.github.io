@@ -1,0 +1,83 @@
+---
+import { t } from '../i18n/utils';
+import type { Locale } from '../i18n/config';
+import type { Bilingual, PhotoEntry } from '../types';
+
+interface Props {
+  photos: PhotoEntry[];
+  locale: Locale;
+  limit?: number;
+}
+
+const { photos, locale, limit } = Astro.props;
+const shown = limit ? photos.slice(0, limit) : photos;
+
+function pick(text: Bilingual | undefined): string {
+  if (!text) return '';
+  return text[locale] ?? text.en ?? text.zh ?? '';
+}
+
+function captionParts(photo: PhotoEntry): string[] {
+  const parts = [pick(photo.title), pick(photo.location), photo.year ? String(photo.year) : ''];
+  return parts.filter(Boolean);
+}
+---
+
+{
+  shown.length === 0 ? (
+    <p class="py-16 text-center text-(--muted)">{t(locale, 'photos.empty')}</p>
+  ) : (
+    <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3" data-photogrid>
+      {shown.map((photo, index) => (
+        <button
+          type="button"
+          class="group overflow-hidden rounded-lg"
+          data-lightbox-trigger={index}
+          aria-label={captionParts(photo).join(' · ') || 'View photo'}
+        >
+          <img
+            src={photo.thumb}
+            alt={captionParts(photo).join(' · ')}
+            width={photo.width}
+            height={photo.height}
+            loading="lazy"
+            class="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+          />
+        </button>
+      ))}
+      <dialog
+        class="lightbox m-auto max-h-[95vh] max-w-[95vw] bg-transparent p-0 [&::backdrop]:bg-black/80"
+        data-lightbox
+      >
+        <button type="button" class="block cursor-zoom-out" data-lightbox-close>
+          <img data-lightbox-img class="max-h-[92vh] max-w-[95vw] rounded-lg" alt="" />
+          <p data-lightbox-caption class="mt-3 text-center text-sm text-white/90"></p>
+        </button>
+      </dialog>
+      <script
+        define:vars={{ items: shown.map((photo) => ({ web: photo.web, caption: captionParts(photo).join(' · ') })) }}
+      >
+        const grid = document.currentScript.closest('[data-photogrid]');
+        const buttons = [...grid.querySelectorAll('[data-lightbox-trigger]')];
+        const dialog = grid.querySelector('[data-lightbox]');
+        const img = dialog.querySelector('[data-lightbox-img]');
+        const caption = dialog.querySelector('[data-lightbox-caption]');
+        buttons.forEach((button) => {
+          button.addEventListener('click', () => {
+            const item = items[Number(button.getAttribute('data-lightbox-trigger'))];
+            if (!item) return;
+            img.src = item.web;
+            img.alt = item.caption || 'View photo';
+            caption.textContent = item.caption || '';
+            dialog.showModal();
+          });
+        });
+        dialog.addEventListener('click', (event) => {
+          if (event.target === dialog || event.target.hasAttribute('data-lightbox-close')) {
+            dialog.close();
+          }
+        });
+      </script>
+    </div>
+  )
+}

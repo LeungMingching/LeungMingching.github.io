@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import PhotoGrid from '../components/PhotoGrid.astro';
+import { t } from '../i18n/utils';
+import photos from '../data/photos.json';
+
+const photoEntries = photos as import('../types').PhotoEntry[];
+---
+
+<Base title={`Photos — Mingjing Liang`} description="Photography by Mingjing Liang." locale="en">
+  <main class="py-12">
+    <h1 class="text-3xl font-bold">{t('en', 'photos.title')}</h1>
+    <div class="mt-8">
+      <PhotoGrid photos={photoEntries} locale="en" />
+    </div>
+  </main>
+</Base>
