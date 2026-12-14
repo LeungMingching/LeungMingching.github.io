@@ -4,25 +4,31 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Personal website of Mingjing Liang, deployed to GitHub Pages (https://leungmingching.github.io) from the `main` branch on every push. It is the **acad-homepage** Jekyll academic-CV template: a single long landing page assembling Markdown "sections".
+Bilingual (English/中文) personal website of Mingjing Liang, built with **Astro 5 + Tailwind CSS v4**, deployed to GitHub Pages (https://leungmingching.github.io) from `main` on every push via `.github/workflows/deploy.yml`.
 
 ## Commands
 
 ```bash
-bundle exec jekyll serve --livereload   # local dev server (also: ./run_server.sh)
-bundle exec jekyll build                 # production build into _site/
+npm run dev       # dev server at http://localhost:4321
+npm run build     # production build into dist/
+npm run preview   # serve the production build
+npm test          # vitest suite (tests/)
+npm run photos    # compress photos-src/ originals -> public/photos/ + src/data/photos.json
 ```
-
-No tests or linter. Deployment is automatic via [.github/workflows/jekyll.yml](.github/workflows/jekyll.yml) (Ruby 3.1, `github-pages` gem group).
 
 ## Architecture
 
-- **Everything on the landing page is composed in `_pages/about.md`** via `{% include_relative sections/X.md %}` — the page's real content lives in `_pages/sections/` (intro, education, work, project, publication, award). Edit sections there, not in about.md.
-- **One layout**: `_layouts/default.html`; shared chrome in `_includes/` (masthead, sidebar, author-profile). Nav links in `_data/navigation.yml` are anchors into the single page (`/#about-me` etc.) — adding a section means adding both a section file and a nav anchor.
-- **Config**: `_config.yml` holds author info, social links, and the CV PDF path (`assets/files/mingjing.liang_cv.pdf`). Note `repository:` still points at the upstream template repo — the Google Scholar stats include builds its CDN URL from it.
-- **Google Scholar citations**: `.github/workflows/google_scholar_crawler.yaml` runs daily, pushes `google_scholar_crawler/results/*.json` to the `google-scholar-stats` branch; the sidebar include fetches those JSON badges from jsDelivr/raw.githubusercontent keyed by `site.repository`. Requires the `GOOGLE_SCHOLAR_ID` repo secret (currently unset, so no citation badges show).
-- **Styles**: `_sass/` partials built on the "minimal-mistakes"-style setup with vendor libs (breakpoint, susy, font-awesome, magnific-popup) — images in `images/`, other static assets in `assets/`.
+**i18n is prefix-based, not mirrored pages.** English is the default locale and is *unprefixed*; Chinese lives under `/zh/…`. The two never share component code for chrome strings: every user-visible chrome string goes through `t(locale, key)` from `src/i18n/utils.ts` with keys/dictionaries in `src/i18n/ui.ts` — never hardcode locale ternaries in components. Blog post *content* is exempt (each post stays in the language it was written).
 
-## Refactor in progress (as of 2026-12-14)
+- **`src/layouts/Base.astro`** is the only layout: head, favicons, inline no-FOUC dark-mode script, Header/Footer. Takes `{title, description, locale, translationUrl?}`. The optional `translationUrl` overrides the header's language toggle — used on blog post pages so the toggle never fabricates a `/zh/blog/<slug>` for a post with no translation.
+- **Pages** are locale-mirrored route files: `src/pages/*.astro` (en) and `src/pages/zh/*.astro` (zh), mostly thin wrappers delegating to shared components in `src/components/` that take a `locale` prop. Blog posts are the exception: one mixed post stream (post pages at `/blog/<slug>` serve both locales' chrome).
+- **Content collections** (`src/content.config.ts`): `blog` (glob over `src/content/blog/`, schema: title/description/pubDate/tags/lang/translationKey/draft) and `cv` (glob over `src/content/cv/`, schema: title/pdf — ids `en` and `zh`, fetched with `getEntry('cv', locale)`).
+- **Blog logic** in `src/lib/blog.ts` (unit-tested in `tests/blog.test.ts`): `getSortedPosts` (non-draft, date desc), `getAllTags`, `findTranslation` (pairs posts by `translationKey` + differing `lang` — antfu-style per-post language).
+- **Photo pipeline**: originals go in `photos-src/` (git-ignored, never committed); `scripts/build-photos.mjs` (unit-tested in `tests/build-photos.test.ts` against synthetic sharp fixtures) compresses to ≤1600px webp + 640px thumb in `public/photos/` and writes the gallery index `src/data/photos.json` (always exists — `[]` when empty; gallery and homepage photo strip must handle empty gracefully). Captions live in `photos/captions.json` (bilingual `title`/`location`/`year`/`order`); missing-file captions warn+skip, uncaptioned photos show empty caption.
+- **Design tokens** are CSS variables in `src/styles/global.css` (`--bg --fg --muted --accent --font-display`, light on `:root`, dark on `.dark`). Dark mode = `.dark` class on `<html>`, set by an inline `<head>` script before paint (no FOUC), persisted in `localStorage('theme')`. Tailwind dark variant is custom: `@custom-variant dark (&:where(.dark, .dark *))`. Chinese text uses system fonts only (PingFang SC / Microsoft YaHei) — never add a zh webfont.
 
-The site is being redesigned from academic-CV-only into a full bilingual (中文/English) personal site: professional/CV content + photography gallery + blog. Requirements gathering and stack decision (refactor Jekyll vs rebuild in Astro) are in progress — check with the user on the current state before large changes.
+## Conventions
+
+- No runtime requests to external CDNs (mainland-China audience): fonts via npm `@fontsource-*` packages, icons inline SVG, no analytics.
+- The zh UI strings, homepage bio, `featured.json` summaries, and `src/content/cv/zh.md` were Claude-drafted — the site owner is the authority on Chinese copy; keep changes to it minimal without their review.
+- Old Jekyll site: this repo was migrated from the acad-homepage Jekyll template (Dec 2026). The pre-Astro history lives in git history on `main` before the merge commit.
