@@ -1,0 +1,13 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CvPage from '../../components/CvPage.astro';
+import { t } from '../../i18n/utils';
+
+const entry = await getEntry('cv', 'zh');
+if (!entry) throw new Error('CV entry "zh" not found');
+---
+
+<Base title={`${t('zh', 'cv.title')} — 梁铭靖`} description="梁铭靖的个人简历 — 教育经历、工作经历、项目、论文专利与荣誉奖项。" locale="zh">
+  <CvPage entry={entry} locale="zh" />
+</Base>

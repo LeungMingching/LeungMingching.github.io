@@ -1,0 +1,13 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import CvPage from '../components/CvPage.astro';
+import { t } from '../i18n/utils';
+
+const entry = await getEntry('cv', 'en');
+if (!entry) throw new Error('CV entry "en" not found');
+---
+
+<Base title={`${t('en', 'cv.title')} — Mingjing Liang`} description="Curriculum Vitae of Mingjing Liang — education, experience, projects, publications, and awards." locale="en">
+  <CvPage entry={entry} locale="en" />
+</Base>

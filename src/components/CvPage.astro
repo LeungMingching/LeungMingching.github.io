@@ -1,0 +1,45 @@
+---
+import { render } from 'astro:content';
+import { t } from '../i18n/utils';
+import type { Locale } from '../i18n/config';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'cv'>;
+  locale: Locale;
+}
+
+const { entry, locale } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<div class="py-12">
+  <div class="flex items-center justify-between">
+    <h1 class="text-3xl font-bold print:text-black">{t(locale, 'cv.title')}</h1>
+    <a
+      href={entry.data.pdf}
+      download
+      target="_blank"
+      class="rounded-md bg-(--accent) px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 print:hidden"
+    >
+      {t(locale, 'cv.downloadPdf')}
+    </a>
+  </div>
+  <div class="cv-body mt-10 [&_h2]:mt-12 [&_h2]:border-b [&_h2]:border-(--fg)/10 [&_h2]:pb-1 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:uppercase [&_h2]:tracking-wide [&_h2]:text-(--accent) [&_h3]:mt-8 [&_h3]:font-semibold [&_p]:my-2 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:my-1 [&_img]:my-4 [&_img]:max-w-md [&_img]:rounded-lg [&_strong]:font-medium">
+    <Content />
+  </div>
+</div>
+
+<style>
+  @media print {
+    .cv-body :global(h2) {
+      break-after: avoid;
+    }
+    .cv-body :global(li) {
+      break-inside: avoid;
+    }
+    .cv-body :global(img) {
+      max-width: 400px;
+    }
+  }
+</style>
