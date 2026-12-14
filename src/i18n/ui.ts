@@ -19,6 +19,9 @@ export const ui = {
     'blog.published': 'Published',
     'blog.readTranslation': 'Read this post in',
     'footer.rights': 'All rights reserved.',
+    'home.featuredWork': 'Featured Work',
+    'home.more': 'More',
+    'home.all': 'All',
   },
   zh: {
     'site.title': '梁铭靖',
@@ -40,6 +43,9 @@ export const ui = {
     'blog.published': '发布于',
     'blog.readTranslation': '阅读本文的',
     'footer.rights': '版权所有。',
+    'home.featuredWork': '代表工作',
+    'home.more': '更多',
+    'home.all': '全部',
   },
 } as const;
 

@@ -1,0 +1,28 @@
+[
+  {
+    "slug": "data-driven-planning-system",
+    "title": {
+      "en": "Data-driven Planning System",
+      "zh": "数据驱动的规划系统"
+    },
+    "period": "2023.01 – 2025.01",
+    "image": "/images/road_test.jpg",
+    "summary": {
+      "en": "Architected a spatiotemporal attention-based neural planner, trained end-to-end and deployed to real vehicles, with the full data pipeline from collection standards to augmentation and balancing.",
+      "zh": "设计并实现了基于时空注意力的神经规划器,完成端到端训练与实车部署,并搭建了从采集标准到增强与均衡的完整数据流水线。"
+    }
+  },
+  {
+    "slug": "large-scale-data-pipeline",
+    "title": {
+      "en": "Large-Scale Data Pipeline",
+      "zh": "大规模数据流水线"
+    },
+    "period": "2025.02 – Present",
+    "image": "/images/datapipeline.png",
+    "summary": {
+      "en": "Built a distributed Ray-based pipeline for large-scale bag data processing — automated generation, filtering, and quality inspection supporting millions of samples per batch.",
+      "zh": "基于 Ray 构建了面向大规模袋数据的分布式处理流水线,实现数据生成、过滤与质检的全自动化,单批可支撑数百万样本。"
+    }
+  }
+]
