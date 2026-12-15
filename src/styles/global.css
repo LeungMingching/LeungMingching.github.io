@@ -17,18 +17,20 @@
   --accent: #fbbf24;
 }
 
-body {
-  background: var(--bg);
-  color: var(--fg);
-  font-family: system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-}
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  }
 
-h1, h2, h3 {
-  font-family: var(--font-display);
-}
+  h1, h2, h3 {
+    font-family: var(--font-display);
+  }
 
-a {
-  color: var(--accent);
+  a {
+    color: var(--accent);
+  }
 }
 
 @media print {
