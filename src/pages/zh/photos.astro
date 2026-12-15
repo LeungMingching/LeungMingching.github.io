@@ -9,7 +9,7 @@ const photoEntries = photos as import('../../types').PhotoEntry[];
 
 <Base title={`相册 — 梁铭靖`} description="梁铭靖的摄影作品。" locale="zh">
   <main class="py-12">
-    <h1 class="text-3xl font-bold">{t('zh', 'photos.title')}</h1>
+    <h1 class="text-4xl font-medium tracking-tight">{t('zh', 'photos.title')}</h1>
     <div class="mt-8">
       <PhotoGrid photos={photoEntries} locale="zh" />
     </div>

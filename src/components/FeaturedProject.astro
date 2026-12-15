@@ -13,11 +13,16 @@ const { title, period, image, summary, locale } = Astro.props;
 const pick = (text: Bilingual) => text[locale] ?? text.en ?? text.zh ?? '';
 ---
 
-<article class="overflow-hidden rounded-xl border border-(--fg)/10">
-  <img src={image} alt="" width="1200" height="630" loading="lazy" class="aspect-[2/1] w-full object-cover" />
-  <div class="p-5">
-    <p class="text-xs text-(--muted)">{period}</p>
-    <h3 class="mt-1 font-(--font-display) text-lg font-semibold">{pick(title)}</h3>
-    <p class="mt-2 text-sm leading-relaxed text-(--muted)">{pick(summary)}</p>
-  </div>
+<article>
+  <img
+    src={image}
+    alt=""
+    width="1200"
+    height="750"
+    loading="lazy"
+    class="aspect-[16/10] w-full rounded-xl object-cover"
+  />
+  <p class="mt-4 text-xs tabular-nums text-(--muted)">{period}</p>
+  <h3 class="mt-1 text-xl font-medium tracking-tight">{pick(title)}</h3>
+  <p class="mt-2 max-w-prose text-sm leading-relaxed text-(--muted)">{pick(summary)}</p>
 </article>

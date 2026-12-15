@@ -11,19 +11,16 @@ interface Props {
 const { post, locale } = Astro.props;
 ---
 
-<article class="group">
-  <a href={`/blog/${post.id}`} class="block">
-    <h3 class="font-(--font-display) text-lg font-semibold text-(--fg) group-hover:text-(--accent)">
+<article class="group py-5 first:pt-0">
+  <a href={`/blog/${post.id}`} class="text-(--fg)">
+    <h3 class="text-lg font-medium tracking-tight group-hover:text-(--accent)">
       {post.data.title}
     </h3>
-    {post.data.description && (
-      <p class="mt-1 text-sm text-(--muted)">{post.data.description}</p>
-    )}
   </a>
-  <p class="mt-2 flex items-center gap-2 text-xs text-(--muted)">
+  <p class="mt-1 flex items-center gap-3 text-xs tabular-nums text-(--muted)">
     <time datetime={post.data.pubDate.toISOString()}>
-      {t(locale, 'blog.published')} {post.data.pubDate.toLocaleDateString(locale === 'zh' ? 'zh-CN' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+      {post.data.pubDate.toLocaleDateString(locale === 'zh' ? 'zh-CN' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
     </time>
-    {post.data.lang === 'zh' && <span class="rounded border border-current px-1">中文</span>}
+    {post.data.lang === 'zh' && <span class="rounded border border-current px-1 py-px">中文</span>}
   </p>
 </article>

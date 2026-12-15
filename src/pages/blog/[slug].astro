@@ -37,7 +37,7 @@ const sortedTags = [...post.data.tags].sort();
             {t(locale, 'blog.published')} {post.data.pubDate.toLocaleDateString(locale === 'zh' ? 'zh-CN' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
           </time>
         </p>
-        <h1 class="mt-2 text-3xl font-bold">{post.data.title}</h1>
+        <h1 class="mt-2 text-4xl font-medium tracking-tight">{post.data.title}</h1>
         {post.data.description && (
           <p class="mt-3 text-(--muted)">{post.data.description}</p>
         )}

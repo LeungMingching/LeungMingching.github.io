@@ -25,7 +25,7 @@ const posts = getSortedPosts((await getCollection('blog')).filter((post) => post
 
 <Base title={`Tagged: ${tag} — Blog`} description={`Posts tagged ${tag}`} locale="en">
   <main class="py-12">
-    <h1 class="text-2xl font-bold">{t('en', 'blog.tagged')}: {tag}</h1>
+    <h1 class="text-3xl font-medium tracking-tight">{t('en', 'blog.tagged')}: {tag}</h1>
     <div class="mt-8 flex flex-col gap-8">
       {posts.map((post) => <PostCard post={post} locale="en" />)}
     </div>
