@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="445" viewBox="0 0 760 445">
+  <style>
+    text { font-family: -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, 'Segoe UI Symbol', 'Noto Sans', sans-serif; fill: #24292f; }
+    .title { font-size: 17px; font-weight: 700; }
+    .sub { font-size: 13px; fill: #57606a; }
+    .hdr { font-size: 15px; font-weight: 600; }
+    .axis { font-size: 13px; font-weight: 600; font-style: italic; fill: #57606a; }
+    .cell { font-size: 14px; font-weight: 700; }
+    .ok { fill: #166534; }
+    .no { fill: #9ca3af; }
+    .note { font-size: 13px; fill: #57606a; }
+  </style>
+
+  <rect width="760" height="445" fill="#ffffff"/>
+
+  <text x="380" y="30" text-anchor="middle" class="title">π0 blockwise causal attention mask</text>
+  <text x="380" y="52" text-anchor="middle" class="sub">concatenated sequence 867 = 816 (image+language) + 1 (state) + 50 (actions); shared across all layers &amp; heads</text>
+
+  <!-- axis labels: rows are queries (attend FROM), columns are keys (attend TO) -->
+  <text x="185" y="80" text-anchor="end" class="axis">query ↓</text>
+  <text x="443" y="80" text-anchor="middle" class="axis">keys →</text>
+
+  <!-- column headers (keys) -->
+  <text x="278" y="98" text-anchor="middle" class="hdr">Image+Language ① (816)</text>
+  <text x="443" y="98" text-anchor="middle" class="hdr">state ② (1)</text>
+  <text x="608" y="98" text-anchor="middle" class="hdr">actions ③ (50)</text>
+
+  <!-- row headers (queries) -->
+  <text x="185" y="146" text-anchor="end" class="hdr">Image+Language ①</text>
+  <text x="185" y="216" text-anchor="end" class="hdr">state ②</text>
+  <text x="185" y="286" text-anchor="end" class="hdr">actions ③</text>
+
+  <!-- row 1: image+language (query) -->
+  <rect x="195" y="106" width="165" height="70" fill="#bbf7d0" stroke="#16a34a"/>
+  <rect x="360" y="106" width="165" height="70" fill="#f3f4f6" stroke="#d1d5db"/>
+  <rect x="525" y="106" width="165" height="70" fill="#f3f4f6" stroke="#d1d5db"/>
+  <text x="278" y="146" text-anchor="middle" class="cell ok">✓ bidirectional</text>
+  <text x="443" y="146" text-anchor="middle" class="cell no">✗</text>
+  <text x="608" y="146" text-anchor="middle" class="cell no">✗</text>
+
+  <!-- row 2: state (query) -->
+  <rect x="195" y="176" width="165" height="70" fill="#bbf7d0" stroke="#16a34a"/>
+  <rect x="360" y="176" width="165" height="70" fill="#bbf7d0" stroke="#16a34a"/>
+  <rect x="525" y="176" width="165" height="70" fill="#f3f4f6" stroke="#d1d5db"/>
+  <text x="278" y="216" text-anchor="middle" class="cell ok">✓</text>
+  <text x="443" y="216" text-anchor="middle" class="cell ok">✓</text>
+  <text x="608" y="216" text-anchor="middle" class="cell no">✗</text>
+
+  <!-- row 3: actions (query) -->
+  <rect x="195" y="246" width="165" height="70" fill="#bbf7d0" stroke="#16a34a"/>
+  <rect x="360" y="246" width="165" height="70" fill="#bbf7d0" stroke="#16a34a"/>
+  <rect x="525" y="246" width="165" height="70" fill="#bbf7d0" stroke="#16a34a"/>
+  <text x="278" y="286" text-anchor="middle" class="cell ok">✓</text>
+  <text x="443" y="286" text-anchor="middle" class="cell ok">✓</text>
+  <text x="608" y="286" text-anchor="middle" class="cell ok">✓ bidirectional</text>
+
+  <!-- legend & notes -->
+  <text x="195" y="342" class="note">rule: cell (query, key) visible iff key block ≤ query block; full bidirectional within a block</text>
+  <rect x="195" y="354" width="13" height="13" fill="#bbf7d0" stroke="#16a34a"/>
+  <text x="214" y="365" class="note">visible (logits + 0)</text>
+  <rect x="360" y="354" width="13" height="13" fill="#f3f4f6" stroke="#d1d5db"/>
+  <text x="379" y="365" class="note">masked (logits + −∞)</text>
+  <text x="195" y="400" class="note">mask makes rows ①② independent of actions → cacheable in principle;</text>
+  <text x="195" y="420" class="note">openpi caches only ① prefix KV · recomputes ②+③ (51 tokens) every step</text>
+</svg>

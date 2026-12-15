@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrgr" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M10,0 L0,5 L10,10 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif; fill: #24292f; }
+    .title { font-size: 16px; font-weight: 700; }
+    .sub { font-size: 12px; fill: #57606a; }
+    .ct { font-size: 13.5px; font-weight: 700; }
+    .cs { font-size: 10.5px; fill: #57606a; }
+    .t { font-size: 12.5px; font-weight: 700; }
+    .s { font-size: 10.5px; fill: #57606a; }
+    .mono { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 11px; fill: #334155; }
+    .lg { font-size: 11px; fill: #57606a; }
+    .loop { font-size: 10.5px; fill: #15803d; }
+  </style>
+
+  <rect width="1000" height="700" fill="#ffffff"/>
+  <text x="500" y="26" text-anchor="middle" class="title">π0 architecture — one forward pass (one denoising step)</text>
+  <text x="500" y="45" text-anchor="middle" class="sub">tensor shapes B × tokens × dim · concrete values in §2.3 Legend</text>
+
+  <!-- ===== input chains ===== -->
+  <rect x="30" y="70" width="200" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="130" y="95" text-anchor="middle" class="t">3 camera images</text>
+
+  <rect x="260" y="70" width="190" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="355" y="95" text-anchor="middle" class="t">language instruction</text>
+
+  <rect x="460" y="70" width="160" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="540" y="86" text-anchor="middle" class="t" style="font-size:12px">proprioceptive state</text>
+  <text x="540" y="102" text-anchor="middle" class="s">zero-pad to D_act</text>
+
+  <rect x="735" y="70" width="215" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="843" y="86" text-anchor="middle" class="t">noisy actions</text>
+  <text x="843" y="102" text-anchor="middle" class="mono">B×H×D_act</text>
+
+  <line x1="130" y1="110" x2="130" y2="130" stroke="#64748b" stroke-width="1.4" marker-end="url(#arr)"/>
+  <line x1="355" y1="110" x2="355" y2="130" stroke="#64748b" stroke-width="1.4" marker-end="url(#arr)"/>
+  <line x1="540" y1="110" x2="540" y2="130" stroke="#64748b" stroke-width="1.4" marker-end="url(#arr)"/>
+  <line x1="843" y1="110" x2="843" y2="130" stroke="#64748b" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <!-- encoders -->
+  <rect x="30" y="132" width="200" height="52" rx="6" fill="#ffffff" stroke="#6366f1"/>
+  <text x="130" y="149" text-anchor="middle" class="t">SigLIP ViT-So400m/14</text>
+  <text x="130" y="164" text-anchor="middle" class="s">27-layer encoder</text>
+  <text x="130" y="178" text-anchor="middle" class="s">linear projection → D</text>
+
+  <rect x="260" y="132" width="190" height="52" rx="6" fill="#ffffff" stroke="#6366f1"/>
+  <text x="355" y="153" text-anchor="middle" class="t">tokenizer</text>
+  <text x="355" y="170" text-anchor="middle" class="s">cap N_txt tokens</text>
+
+  <rect x="460" y="132" width="160" height="52" rx="6" fill="#ffffff" stroke="#d97706"/>
+  <text x="540" y="158" text-anchor="middle" class="t">MLP</text>
+  <text x="540" y="174" text-anchor="middle" class="s">→ D_e</text>
+
+  <rect x="735" y="132" width="215" height="52" rx="6" fill="#ffffff" stroke="#d97706"/>
+  <text x="843" y="149" text-anchor="middle" class="t">action embedding</text>
+  <text x="843" y="165" text-anchor="middle" class="s">concat(MLP(a), φ(τ)) → MLP</text>
+  <text x="843" y="179" text-anchor="middle" class="mono">B×H×D_e</text>
+
+  <!-- timestep tau -->
+  <rect x="625" y="136" width="80" height="44" rx="6" fill="#f0fdf4" stroke="#16a34a"/>
+  <text x="665" y="155" text-anchor="middle" class="t" style="font-size:11px">flow</text>
+  <text x="665" y="171" text-anchor="middle" class="t" style="font-size:11px">timestep τ</text>
+  <line x1="705" y1="158" x2="732" y2="158" stroke="#16a34a" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#arrg)"/>
+  <text x="665" y="196" text-anchor="middle" style="font-size:9.5px;fill:#57606a">sinusoidal encoding</text>
+
+  <!-- embedding tensors -->
+  <rect x="30" y="210" width="200" height="42" rx="6" fill="#eef2ff" stroke="#6366f1"/>
+  <text x="130" y="227" text-anchor="middle" class="t" style="font-size:12px">image embeddings ×3</text>
+  <text x="130" y="243" text-anchor="middle" class="mono">B×N_img×D</text>
+
+  <rect x="260" y="210" width="190" height="42" rx="6" fill="#eef2ff" stroke="#6366f1"/>
+  <text x="355" y="227" text-anchor="middle" class="t" style="font-size:12px">text embeddings</text>
+  <text x="355" y="243" text-anchor="middle" class="mono">B×N_txt×D</text>
+
+  <rect x="460" y="210" width="160" height="42" rx="6" fill="#fef3c7" stroke="#d97706"/>
+  <text x="540" y="227" text-anchor="middle" class="t" style="font-size:12px">state embedding</text>
+  <text x="540" y="243" text-anchor="middle" class="mono">B×1×D_e</text>
+
+  <rect x="735" y="210" width="215" height="42" rx="6" fill="#fef3c7" stroke="#d97706"/>
+  <text x="843" y="227" text-anchor="middle" class="t" style="font-size:12px">action embedding</text>
+  <text x="843" y="243" text-anchor="middle" class="mono">B×H×D_e</text>
+
+  <!-- ===== container titles (above boxes, outside) ===== -->
+  <text x="220" y="278" text-anchor="middle" class="ct" fill="#3730a3">VLM backbone — Gemma 2B</text>
+  <text x="220" y="293" text-anchor="middle" class="cs">width D · depth 18</text>
+  <text x="780" y="278" text-anchor="middle" class="ct" fill="#92400e">Action Expert — Gemma 300M</text>
+  <text x="780" y="293" text-anchor="middle" class="cs">width D_e · depth 18</text>
+
+  <!-- ===== containers (grouping only, no fill) ===== -->
+  <rect x="40" y="300" width="360" height="180" rx="10" fill="none" stroke="#6366f1" stroke-width="1.5"/>
+  <rect x="600" y="300" width="360" height="180" rx="10" fill="none" stroke="#d97706" stroke-width="1.5"/>
+
+  <!-- concat nodes -->
+  <rect x="65" y="340" width="310" height="44" rx="6" fill="#ffffff" stroke="#6366f1"/>
+  <text x="220" y="358" text-anchor="middle" class="t">Concatenate image + text</text>
+  <text x="220" y="375" text-anchor="middle" class="mono">B×N_pre×D</text>
+
+  <rect x="625" y="340" width="310" height="44" rx="6" fill="#ffffff" stroke="#d97706"/>
+  <text x="780" y="358" text-anchor="middle" class="t">Concatenate state + action</text>
+  <text x="780" y="375" text-anchor="middle" class="mono">B×N_exp×D_e</text>
+
+  <line x1="220" y1="384" x2="220" y2="410" stroke="#64748b" stroke-width="1.4" marker-end="url(#arr)"/>
+  <line x1="780" y1="384" x2="780" y2="410" stroke="#64748b" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <!-- block nodes -->
+  <rect x="65" y="412" width="310" height="50" rx="6" fill="#ffffff" stroke="#6366f1"/>
+  <text x="220" y="429" text-anchor="middle" class="t">RMSNorm → Block ×18</text>
+  <text x="220" y="444" text-anchor="middle" class="s">MHA: 8-head MQA · shared head space</text>
+  <text x="220" y="457" text-anchor="middle" class="s">FFN: D_ff</text>
+
+  <rect x="625" y="412" width="310" height="50" rx="6" fill="#ffffff" stroke="#d97706"/>
+  <text x="780" y="429" text-anchor="middle" class="t">RMSNorm → Block ×18</text>
+  <text x="780" y="444" text-anchor="middle" class="s">same-structure MHA</text>
+  <text x="780" y="457" text-anchor="middle" class="s">FFN: D_ff_e</text>
+
+  <!-- arrows: tensors into concat nodes (vertical, avoiding titles) -->
+  <line x1="110" y1="252" x2="110" y2="338" stroke="#64748b" stroke-width="1.4" marker-end="url(#arr)"/>
+  <line x1="330" y1="252" x2="330" y2="338" stroke="#64748b" stroke-width="1.4" marker-end="url(#arr)"/>
+  <path d="M 540 252 L 540 270 L 640 270 L 640 338" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#arr)"/>
+  <line x1="905" y1="252" x2="905" y2="338" stroke="#64748b" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <!-- ===== shared attention ===== -->
+  <rect x="415" y="355" width="170" height="86" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-dasharray="5 3"/>
+  <text x="500" y="374" text-anchor="middle" class="t" style="font-size:12px">shared attention</text>
+  <text x="500" y="390" text-anchor="middle" class="s">inside every block</text>
+  <text x="500" y="404" text-anchor="middle" class="s">q/k/v → shared head space</text>
+  <text x="500" y="418" text-anchor="middle" class="s">outputs back via each W_o</text>
+  <line x1="378" y1="434" x2="412" y2="412" stroke="#16a34a" stroke-width="1.3" stroke-dasharray="5 3" marker-start="url(#arrgr)" marker-end="url(#arrg)"/>
+  <line x1="588" y1="412" x2="622" y2="434" stroke="#16a34a" stroke-width="1.3" stroke-dasharray="5 3" marker-start="url(#arrgr)" marker-end="url(#arrg)"/>
+
+  <!-- ===== outputs ===== -->
+  <line x1="220" y1="480" x2="220" y2="510" stroke="#64748b" stroke-width="1.4" marker-end="url(#arr)"/>
+  <rect x="120" y="512" width="200" height="44" rx="6" fill="#eef2ff" stroke="#6366f1"/>
+  <text x="220" y="530" text-anchor="middle" class="t" style="font-size:12px">VLM output vector</text>
+  <text x="220" y="546" text-anchor="middle" class="mono">B×N_pre×D</text>
+  <text x="220" y="572" text-anchor="middle" style="font-size:9.5px;fill:#57606a;font-style:italic">no output head · per-layer K/V context only</text>
+
+  <line x1="780" y1="480" x2="780" y2="510" stroke="#64748b" stroke-width="1.4" marker-end="url(#arr)"/>
+  <rect x="655" y="512" width="250" height="44" rx="6" fill="#fef3c7" stroke="#d97706"/>
+  <text x="780" y="530" text-anchor="middle" class="t" style="font-size:11.5px">action positions → output projection</text>
+  <text x="780" y="546" text-anchor="middle" class="mono">v_θ: B×H×D_act</text>
+
+  <!-- denoising loop -->
+  <path d="M 780 556 L 780 584 L 975 584 L 975 90 L 954 90" fill="none" stroke="#16a34a" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrg)"/>
+  <text x="971" y="572" text-anchor="end" class="loop">Euler integration: a ← a + δ·v_θ · loop 10 steps · re-embed</text>
+
+  <!-- ===== legend ===== -->
+  <rect x="40" y="608" width="14" height="12" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="60" y="618" class="lg">raw input</text>
+  <rect x="40" y="630" width="14" height="12" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="60" y="640" class="lg">module / op</text>
+  <rect x="40" y="652" width="14" height="12" fill="#eef2ff" stroke="#6366f1"/>
+  <text x="60" y="662" class="lg">VLM-stream tensor (width D)</text>
+
+  <rect x="250" y="608" width="14" height="12" fill="#fef3c7" stroke="#d97706"/>
+  <text x="270" y="618" class="lg">expert-stream tensor (width D_e)</text>
+  <rect x="250" y="630" width="14" height="12" fill="#f0fdf4" stroke="#16a34a" stroke-dasharray="4 3"/>
+  <text x="270" y="640" class="lg">joint op (inside every block)</text>
+  <line x1="250" y1="658" x2="278" y2="658" stroke="#16a34a" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrg)"/>
+  <text x="284" y="662" class="lg">denoising loop (×10)</text>
+</svg>
