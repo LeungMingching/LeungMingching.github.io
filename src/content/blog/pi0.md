@@ -112,12 +112,14 @@ Related: Action Chunk Transformer · Diffusion Policy · Flow Matching · Open X
 - state $q_t$:linear projection 进 embedding 空间
 - Noisy action embedding(编码 flow timestep τ):
 
-$$W_3 \cdot \text{swish}\big(W_2 \cdot \text{concat}(W_1 \cdot a^\tau_{t'},\ \phi(\tau))\big)$$
+  $$
+  W_3 \cdot \text{swish}\big(W_2 \cdot \text{concat}(W_1 \cdot a^\tau_{t'},\ \phi(\tau))\big)
+  $$
 
-	$\phi$: sinusoidal positional encoding。只取 H 个 action 位置的输出 → linear projection → $v_\theta$
+  $\phi$: sinusoidal positional encoding。只取 H 个 action 位置的输出 → linear projection → $v_\theta$
 - **Blockwise causal attention,3 块**:拼接序列 867 token(816+1+50)按块编号,K 块号 ≤ Q 块号可见、块内全双向(等价 867×867 的 0/−∞ 矩阵加到 logits,每层每头共用):
 	1. `[image, language]`:bidirectional
-	2. `$[q_t]$`:单独成块,不随 denoising step 变化
+	2. $[q_t]$:单独成块,不随 denoising step 变化
 	3. `[noisy actions]`:fully bidirectional,可见全部输入
 
 ![π0 attention mask](/images/pi0/pi0-attention-mask.svg)
@@ -144,24 +146,32 @@ $$W_3 \cdot \text{swish}\big(W_2 \cdot \text{concat}(W_1 \cdot a^\tau_{t'},\ \ph
 - 对照:L2 回归 $E[A_t \mid o_t]$ 塌到均值;FM 保留多模态,10 步积分即完成采样
 - 概率路径(linear-Gaussian):
 
-$$q(A^\tau_t \mid A_t) = \mathcal{N}(\tau A_t,\ (1-\tau) I)$$
+  $$
+  q(A^\tau_t \mid A_t) = \mathcal{N}(\tau A_t,\ (1-\tau) I)
+  $$
 
 - 训练(条件 flow matching 损失):
 
-$$L^\tau(\theta) = \mathbb{E}_{p(A_t|o_t),\,q(A^\tau_t|A_t)} \left\| v_\theta(A^\tau_t, o_t) - u(A^\tau_t \mid A_t) \right\|^2$$
+  $$
+  L^\tau(\theta) = \mathbb{E}_{p(A_t|o_t),\,q(A^\tau_t|A_t)} \left\| v_\theta(A^\tau_t, o_t) - u(A^\tau_t \mid A_t) \right\|^2
+  $$
 
-	采样 $\epsilon \sim \mathcal{N}(0, I)$,$A^\tau_t = \tau A_t + (1-\tau)\epsilon$,回归目标 $u = A_t - \epsilon$(τ=0 纯噪声,τ=1 数据)
+  采样 $\epsilon \sim \mathcal{N}(0, I)$,$A^\tau_t = \tau A_t + (1-\tau)\epsilon$,回归目标 $u = A_t - \epsilon$(τ=0 纯噪声,τ=1 数据)
 - 推理:$A^0_t \sim \mathcal{N}(0, I)$,**forward Euler integration 10 步**(δ=0.1):
 
-$$A^{\tau+\delta}_t = A^\tau_t + \delta\, v_\theta(A^\tau_t, o_t)$$
+  $$
+  A^{\tau+\delta}_t = A^\tau_t + \delta\, v_\theta(A^\tau_t, o_t)
+  $$
 
 - 加速:仅缓存 prefix(图像+语言)KV;每步重算 suffix(state+action,51 token)。openpi 约定与论文**相反**(t=1 噪声 / t=0 数据),采样 `t = 0.999·Beta(1.5,1) + 0.001` ⇔ 论文 τ ≤ s=0.999
 
 > **τ 采样分布(与图像合成的差异)**
 > 原始 flow matching 均匀采样 τ;SD3 用 logit-normal 强调中间 τ。π0 的设定:**动作预测不同于图像合成**——$E[A_t|o_t]$ 本身就是难题($o_t$ 信息量远大于文本条件),故用**强调低 τ(高噪声)的 shifted Beta 分布**:
-
-$$p(\tau) = \text{Beta}\left(\tfrac{s-\tau}{s};\ 1.5,\ 1\right), \quad s = 0.999$$
-
+>
+> $$
+> p(\tau) = \text{Beta}\left(\tfrac{s-\tau}{s};\ 1.5,\ 1\right), \quad s = 0.999
+> $$
+>
 > 不采样 τ > s(积分步长 δ > 1−s 即用不到)。分布单调递减、在 s 处截断(论文 Fig. 14):
 
 ![τ 采样分布](/images/pi0/pi0-fig14-tau-sampling.png)
@@ -200,7 +210,7 @@ $$p(\tau) = \text{Beta}\left(\tfrac{s-\tau}{s};\ 1.5,\ 1\right), \quad s = 0.999
 
 ![数据配比](/images/pi0/pi0-fig4-data-mixture.png)
 
-	- 原始 steps:Bi-ARX **51%**(最难任务过采样)、Bi-AgileX / UR5e / Bi-Trossen 各 ~10%;加权后:Bi-ARX 34.2%、Bi-AgileX 16.3%、UR5e / Bi-Trossen 各 ~13.7%、OXE 9.1%、Franka ~0.2%
+  原始 steps:Bi-ARX **51%**(最难任务过采样)、Bi-AgileX / UR5e / Bi-Trossen 各 ~10%;加权后:Bi-ARX 34.2%、Bi-AgileX 16.3%、UR5e / Bi-Trossen 各 ~13.7%、OXE 9.1%、Franka ~0.2%
 
 > **常见误解澄清**
 > π0 的互联网知识**全部来自 PaliGemma 初始化继承**;论文未做互联网图文 co-training(那是 Pi 0.5 的做法),预训练混合只有机器人数据。

@@ -48,7 +48,7 @@ const sortedTags = [...post.data.tags].sort();
           <a href={`/blog/${translated.id}`} class="font-semibold">{translatedLabel}</a>
         </p>
       )}
-      <div class="mt-8 leading-relaxed [&_h2]:mt-10 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mt-8 [&_h3]:font-semibold [&_p]:my-4 [&_ul]:my-4 [&_ul]:list-disc [&_ul]:pl-6 [&_pre]:my-4 [&_pre]:overflow-x-auto [&_pre]:rounded-md [&_pre]:bg-(--fg)/5 [&_pre]:p-4 [&_code]:text-sm [&_blockquote]:my-4 [&_blockquote]:border-l-2 [&_blockquote]:border-(--accent)/50 [&_blockquote]:pl-4 [&_blockquote]:text-(--muted) [&_img]:my-6 [&_img]:rounded-lg">
+      <div class="post-body mt-8 leading-relaxed [&_h2]:mt-10 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mt-8 [&_h3]:font-semibold [&_p]:my-4 [&_ul]:my-4 [&_ul]:list-disc [&_ul]:pl-6 [&_pre]:my-4 [&_pre]:overflow-x-auto [&_pre]:rounded-md [&_pre]:bg-(--fg)/5 [&_pre]:p-4 [&_code]:text-sm [&_blockquote]:my-4 [&_blockquote]:border-l-2 [&_blockquote]:border-(--accent)/50 [&_blockquote]:pl-4 [&_blockquote]:text-(--muted) [&_img]:my-6 [&_img]:rounded-lg">
         <Content />
       </div>
       {sortedTags.length > 0 && (
@@ -67,3 +67,33 @@ const sortedTags = [...post.data.tags].sort();
     </article>
   </main>
 </Base>
+
+<style>
+  .post-body :global(table) {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    margin: 1.5rem 0;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+  .post-body :global(th),
+  .post-body :global(td) {
+    border: 1px solid color-mix(in oklab, var(--fg) 14%, transparent);
+    padding: 0.375rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  .post-body :global(th) {
+    background: color-mix(in oklab, var(--fg) 5%, transparent);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .post-body :global(.katex-display) {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.25rem 0;
+  }
+</style>
