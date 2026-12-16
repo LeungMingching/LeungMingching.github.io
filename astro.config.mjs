@@ -5,6 +5,9 @@ import rehypeKatex from 'rehype-katex';
 
 export default defineConfig({
   site: 'https://leungmingching.github.io',
+  devToolbar: {
+    enabled: false,
+  },
   i18n: {
     defaultLocale: 'en',
     locales: ['en', 'zh'],
