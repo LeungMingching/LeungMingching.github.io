@@ -2,21 +2,52 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PostCard from '../../components/PostCard.astro';
-import { getSortedPosts } from '../../lib/blog';
-import { t } from '../../i18n/utils';
+import { getAllTags, getSortedPosts } from '../../lib/blog';
+import { t, getLocalizedPath } from '../../i18n/utils';
 
+const locale = 'en' as const;
 const posts = getSortedPosts(await getCollection('blog'));
+const tags = getAllTags(posts).sort();
+
+const byYear = new Map<number, typeof posts>();
+for (const post of posts) {
+  const year = post.data.pubDate.getFullYear();
+  if (!byYear.has(year)) byYear.set(year, []);
+  byYear.get(year)!.push(post);
+}
+const years = [...byYear.keys()].sort((a, b) => b - a);
 ---
 
-<Base title={`Blog — Mingjing Liang`} description="Writing on autonomous driving, photography, and life." locale="en">
+<Base title={`Blog — Mingjing Liang`} description="Writing on autonomous driving, photography, and life." locale={locale}>
   <main class="py-12">
     <h1 class="text-4xl font-medium tracking-tight">Blog</h1>
-    <div class="mt-8 flex flex-col gap-8">
-      {posts.length === 0 ? (
-        <p class="text-(--muted)">{t('en', 'blog.noPosts')}</p>
+    {
+      tags.length > 0 && (
+        <div class="mt-6 flex flex-wrap gap-2">
+          {tags.map((tag) => (
+            <a
+              href={getLocalizedPath(`/blog/tag/${tag}`, locale)}
+              class="rounded-full border border-(--fg)/20 px-2.5 py-0.5 text-xs text-(--muted) transition-colors hover:text-(--accent)"
+            >
+              {tag}
+            </a>
+          ))}
+        </div>
+      )
+    }
+    {
+      posts.length === 0 ? (
+        <p class="mt-8 text-(--muted)">{t(locale, 'blog.noPosts')}</p>
       ) : (
-        posts.map((post) => <PostCard post={post} locale="en" />)
-      )}
-    </div>
+        years.map((year) => (
+          <section class="mt-10">
+            <h2 class="text-sm font-medium text-(--muted)">{year}</h2>
+            <div class="mt-2 flex flex-col divide-y divide-(--fg)/8">
+              {byYear.get(year)!.map((post) => <PostCard post={post} locale={locale} />)}
+            </div>
+          </section>
+        ))
+      )
+    }
   </main>
 </Base>
