@@ -16,6 +16,16 @@ interface Props {
 
 const { locale } = Astro.props;
 
+const pick = (text: Bilingual) => text[locale] ?? text.en ?? text.zh ?? '';
+
+// Keep in sync with src/content/cv/en.md and zh.md (Education / Work Experience).
+const timeline: { period: string; org: Bilingual; role: Bilingual }[] = [
+  { period: '2021.09 – Present', org: { en: 'GAC R&D Center, Guangzhou', zh: '广汽研究院' }, role: { en: 'Autonomous Driving Research Engineer', zh: '自动驾驶研发工程师' } },
+  { period: '2020.08 – 2021.06', org: { en: 'National University of Singapore', zh: '新加坡国立大学' }, role: { en: 'M.S. in Mechanical Engineering', zh: '机械工程硕士' } },
+  { period: '2019.09 – 2020.07', org: { en: 'NUS Research Institute, Suzhou', zh: '新国大研究院（苏州）' }, role: { en: 'Joint Educational Programme in Mechanical Engineering', zh: '机械工程联合培养项目' } },
+  { period: '2016.09 – 2019.07', org: { en: 'Sichuan University, Chengdu', zh: '四川大学' }, role: { en: 'B.Eng. in Mechanical Engineering', zh: '机械工程学士' } },
+];
+
 const name: Record<Locale, string> = { en: 'Mingjing Liang', zh: '梁铭靖' };
 
 const bio: Record<Locale, string> = {
@@ -61,6 +71,24 @@ const featuredProjects = featured as {
     {featuredProjects.map((project) => (
       <FeaturedProject title={project.title} period={project.period} image={project.image} summary={project.summary} locale={locale} />
     ))}
+  </div>
+</section>
+
+<section class="pt-20">
+  <h2 class="text-sm font-medium text-(--muted)">{t(locale, 'home.timeline')}</h2>
+  <div class="mt-6 max-w-prose">
+    <ul class="flex flex-col divide-y divide-(--fg)/8">
+      {timeline.map((item) => (
+        <li class="flex flex-col gap-0.5 py-3 sm:flex-row sm:items-baseline sm:gap-4">
+          <span class="w-36 shrink-0 text-xs tabular-nums text-(--muted)">{item.period}</span>
+          <span class="text-sm font-medium">{pick(item.org)}</span>
+          <span class="text-sm text-(--muted)">{pick(item.role)}</span>
+        </li>
+      ))}
+    </ul>
+    <a href={getLocalizedPath('/cv', locale)} class="mt-4 inline-block text-sm text-(--accent) transition-opacity hover:opacity-80">
+      {t(locale, 'home.fullCv')}
+    </a>
   </div>
 </section>
 
