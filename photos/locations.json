@@ -1,0 +1,11 @@
+[
+  { "en": "Hakodate", "zh": "函馆", "lat": 41.7681, "lng": 140.7288 },
+  { "en": "Lake Toya", "zh": "洞爷湖", "lat": 42.6064, "lng": 140.8411 },
+  { "en": "Biei", "zh": "美瑛", "lat": 43.6803, "lng": 142.4556 },
+  { "en": "Zenibako", "zh": "钱函", "lat": 43.2347, "lng": 141.2411 },
+  { "en": "Muroran", "zh": "室兰", "lat": 42.3151, "lng": 140.9841 },
+  { "en": "Hokkaido University", "zh": "北海道大学", "lat": 43.0714, "lng": 141.347 },
+  { "en": "Mount Fuji", "zh": "富士山", "lat": 35.3606, "lng": 138.7274 },
+  { "en": "Kyoto", "zh": "京都", "lat": 35.0116, "lng": 135.7681 },
+  { "en": "Maldives", "zh": "马尔代夫", "lat": 3.2028, "lng": 73.2207 }
+]
