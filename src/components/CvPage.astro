@@ -13,7 +13,7 @@ const { entry, locale } = Astro.props;
 const { Content } = await render(entry);
 ---
 
-<div class="py-12">
+<div class="mx-auto max-w-prose py-12">
   <div class="flex items-center justify-between">
     <h1 class="text-4xl font-medium tracking-tight print:text-black">{t(locale, 'cv.title')}</h1>
     <a
