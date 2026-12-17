@@ -104,22 +104,13 @@ export function buildMapData({ countries, locations, width = 1000 }) {
 
   const r = vb.w * INSET_RADIUS_RATIO;
   const inset = { cx: vb.x + vb.w - 1.8 * r, cy: vb.y + vb.h - 1.8 * r, r, dots: [] };
-  const maldives = countries.features.find((f) => f.properties?.name === 'Maldives');
-  const insetTarget =
-    maldives ?? { type: 'Point', coordinates: offFrame.length ? [offFrame[0].lng, offFrame[0].lat] : [0, 0] };
-  const insetProjection = geoMercator().fitExtent(
-    [
-      [inset.cx - 0.8 * r, inset.cy - 0.8 * r],
-      [inset.cx + 0.8 * r, inset.cy + 0.8 * r],
-    ],
-    insetTarget,
-  );
 
+  // No coastline is drawn inside the inset window, so the dot sits at the
+  // circle centre. (Projecting the location against a feature fitted here is
+  // wrong in practice: NE 50m only contains the Malé sliver, which excludes
+  // the country-centre coordinate.)
   const [first, ...rest] = offFrame;
-  if (first) {
-    const point = insetProjection([first.lng, first.lat]);
-    inset.dots.push({ en: first.en, zh: first.zh, x: point[0], y: point[1] });
-  }
+  if (first) inset.dots.push({ en: first.en, zh: first.zh, x: inset.cx, y: inset.cy });
   for (const loc of rest) {
     console.warn(`[map] location outside map frame and inset: ${loc.en}`);
   }

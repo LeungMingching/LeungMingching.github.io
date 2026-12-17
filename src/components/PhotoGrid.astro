@@ -27,6 +27,18 @@ function captionParts(photo: PhotoEntry): string[] {
 const captions = shown.map((photo) => captionParts(photo).join(' · '));
 const layout = shown.length > 0 ? layoutMosaic(shown) : null;
 const imgClass = 'transition-transform duration-200 group-hover:scale-105';
+
+// Two-tier sources: 640px thumbs for small tiles, 1600px web variants for
+// heroes/large tiles. sizes slots approximate each role's rendered CSS width
+// (grid columns at the 64rem canvas), letting the browser pick per DPR.
+const srcsetFor = (photo: PhotoEntry) => `${photo.thumb} 640w, ${photo.web} ${photo.width}w`;
+const SIZES_GRID: Record<string, string> = {
+  hero: '(min-width: 40rem) calc(64rem * 0.66), 66vw',
+  landscape: '(min-width: 40rem) calc(64rem * 0.33), 50vw',
+  portrait: '(min-width: 40rem) calc(64rem * 0.22), 33vw',
+};
+const SIZES_ROW = '(min-width: 40rem) calc(64rem * 0.68), 62vw';
+const SIZES_SINGLE = '(min-width: 40rem) calc(64rem * 0.97), 100vw';
 ---
 
 {
@@ -49,6 +61,8 @@ const imgClass = 'transition-transform duration-200 group-hover:scale-105';
             >
               <img
                 src={photo.thumb}
+                srcset={srcsetFor(photo)}
+                sizes={SIZES_GRID[g.role]}
                 alt={captions[index] || 'View photo'}
                 width={photo.width}
                 height={photo.height}
@@ -74,6 +88,8 @@ const imgClass = 'transition-transform duration-200 group-hover:scale-105';
         >
           <img
             src={tile.photo.thumb}
+            srcset={srcsetFor(tile.photo)}
+            sizes={SIZES_ROW}
             alt={captions[index] || 'View photo'}
             width={tile.photo.width}
             height={tile.photo.height}
@@ -96,6 +112,8 @@ const imgClass = 'transition-transform duration-200 group-hover:scale-105';
         >
           <img
             src={tile.photo.thumb}
+            srcset={srcsetFor(tile.photo)}
+            sizes={SIZES_SINGLE}
             alt={captions[index] || 'View photo'}
             width={tile.photo.width}
             height={tile.photo.height}

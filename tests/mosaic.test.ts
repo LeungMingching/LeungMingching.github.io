@@ -45,15 +45,18 @@ describe('layoutMosaic', () => {
   it('12-photo group → grid mode, hero is first landscape with desktop span 8×17', () => {
     const layout = layoutMosaic(twelve());
     expect(layout.mode).toBe('grid');
+    expect(layout.tiles[0].grid?.role).toBe('hero');
     expect(layout.tiles[0].grid?.desktop).toEqual({ colSpan: 8, rowSpan: 17 });
   });
 
   it('preserves direction: portrait tile narrow+tall, landscape tiles wide', () => {
     const layout = layoutMosaic(twelve());
     const portrait = layout.tiles[5];
+    expect(portrait.grid?.role).toBe('portrait');
     expect(portrait.grid?.desktop).toEqual({ colSpan: 4, rowSpan: 19 });
     expect(portrait.grid?.mobile).toEqual({ colSpan: 2, rowSpan: 10 });
     const plainLandscape = layout.tiles[1];
+    expect(plainLandscape.grid?.role).toBe('landscape');
     expect(plainLandscape.grid?.desktop).toEqual({ colSpan: 6, rowSpan: 13 });
     expect(plainLandscape.grid?.mobile).toEqual({ colSpan: 3, rowSpan: 7 });
   });

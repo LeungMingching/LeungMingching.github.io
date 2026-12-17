@@ -26,15 +26,18 @@ const countries = {
     {
       type: 'Feature',
       properties: { name: 'Maldives' },
+      // Mirrors Natural Earth 50m reality: only the Malé atoll sliver exists at
+      // this scale, so the country-centre coordinate (used as the dot) lies
+      // OUTSIDE the fitted feature — the inset dot must not rely on projecting it.
       geometry: {
         type: 'Polygon',
         coordinates: [
           [
-            [73.1, 3.1],
-            [73.1, 3.3],
-            [73.3, 3.3],
-            [73.3, 3.1],
-            [73.1, 3.1],
+            [73.38, 3.23],
+            [73.38, 4.25],
+            [73.53, 4.25],
+            [73.53, 3.23],
+            [73.38, 3.23],
           ],
         ],
       },
@@ -93,7 +96,8 @@ describe('buildMapData', () => {
     expect(map.inset.dots.map((d: { en: string }) => d.en)).toEqual(['Maldives']);
     const maldives = map.inset.dots[0];
     const dist = Math.hypot(maldives.x - cx, maldives.y - cy);
-    expect(dist).toBeLessThanOrEqual(r);
+    // The window draws no coastline, so the dot must sit at its centre.
+    expect(dist).toBeLessThanOrEqual(r * 0.5);
     expect(map.dots.some((d: { en: string }) => d.en === 'Nowhere')).toBe(false);
     expect(map.inset.dots.some((d: { en: string }) => d.en === 'Nowhere')).toBe(false);
     expect(warn).toHaveBeenCalledTimes(1);

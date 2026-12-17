@@ -7,8 +7,12 @@ export interface SpanSet {
 
 export interface MosaicTile {
   photo: PhotoEntry;
-  /** Present when mode === 'grid'. */
-  grid?: { mobile: SpanSet; desktop: SpanSet };
+  /** Present when mode === 'grid'. role drives per-tile <img sizes> in PhotoGrid. */
+  grid?: {
+    role: 'hero' | 'portrait' | 'landscape';
+    mobile: SpanSet;
+    desktop: SpanSet;
+  };
   /** Present when mode is 'row' | 'single'. grow = photo.width / photo.height. */
   flex?: { grow: number };
 }
@@ -74,6 +78,7 @@ export function layoutMosaic(photos: PhotoEntry[]): MosaicLayout {
     return {
       photo,
       grid: {
+        role,
         mobile: spanSet(photo, COL_SPAN_MOBILE[role], MOSAIC_MOBILE),
         desktop: spanSet(photo, COL_SPAN_DESKTOP[role], MOSAIC_DESKTOP),
       },
