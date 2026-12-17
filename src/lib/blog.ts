@@ -17,6 +17,18 @@ export function getAllTags(posts: BlogPost[]): string[] {
   return [...tags].sort();
 }
 
+export function groupPostsByYear(posts: BlogPost[]): Array<{ year: number; posts: BlogPost[] }> {
+  const byYear = new Map<number, BlogPost[]>();
+  for (const post of posts) {
+    const year = post.data.pubDate.getFullYear();
+    if (!byYear.has(year)) byYear.set(year, []);
+    byYear.get(year)!.push(post);
+  }
+  return [...byYear.entries()]
+    .sort(([a], [b]) => b - a)
+    .map(([year, yearPosts]) => ({ year, posts: yearPosts }));
+}
+
 export function findTranslation(posts: BlogPost[], post: BlogPost): BlogPost | undefined {
   const key = post.data.translationKey;
   if (!key) return undefined;

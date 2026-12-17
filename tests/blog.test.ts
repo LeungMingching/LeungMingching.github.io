@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findTranslation, getSortedPosts, getAllTags } from '../src/lib/blog';
+import { findTranslation, getSortedPosts, getAllTags, groupPostsByYear } from '../src/lib/blog';
 
 type PostLike = {
   id: string;
@@ -68,5 +68,22 @@ describe('getAllTags', () => {
     const b = makePost('b', { lang: 'zh', pubDate: new Date(), tags: ['tech', '生活'] });
     const draft = makePost('d', { lang: 'en', pubDate: new Date(), draft: true, tags: ['ghost'] });
     expect(getAllTags([a, b, draft] as never)).toEqual(['tech', 'photography', '生活'].sort());
+  });
+});
+
+describe('groupPostsByYear', () => {
+  it('groups by pubDate year, years descending, posts in input order', () => {
+    const a = makePost('a', { lang: 'en', pubDate: new Date('2026-03-01') });
+    const b = makePost('b', { lang: 'zh', pubDate: new Date('2025-07-01') });
+    const c = makePost('c', { lang: 'en', pubDate: new Date('2026-01-01') });
+    const groups = groupPostsByYear([a, b, c] as never);
+    expect(groups).toEqual([
+      { year: 2026, posts: [a, c] },
+      { year: 2025, posts: [b] },
+    ]);
+  });
+
+  it('returns [] for empty input', () => {
+    expect(groupPostsByYear([] as never)).toEqual([]);
   });
 });

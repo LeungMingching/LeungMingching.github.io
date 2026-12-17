@@ -2,20 +2,13 @@
 import { getCollection } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import PostCard from '../../../components/PostCard.astro';
-import { getAllTags, getSortedPosts } from '../../../lib/blog';
+import { getAllTags, getSortedPosts, groupPostsByYear } from '../../../lib/blog';
 import { t, getLocalizedPath } from '../../../i18n/utils';
 
 const locale = 'zh' as const;
 const posts = getSortedPosts(await getCollection('blog'));
-const tags = getAllTags(posts).sort();
-
-const byYear = new Map<number, typeof posts>();
-for (const post of posts) {
-  const year = post.data.pubDate.getFullYear();
-  if (!byYear.has(year)) byYear.set(year, []);
-  byYear.get(year)!.push(post);
-}
-const years = [...byYear.keys()].sort((a, b) => b - a);
+const tags = getAllTags(posts);
+const yearGroups = groupPostsByYear(posts);
 ---
 
 <Base title={`博客 — 梁铭靖`} description="关于自动驾驶、摄影与生活的随笔。" locale={locale}>
@@ -39,11 +32,11 @@ const years = [...byYear.keys()].sort((a, b) => b - a);
       posts.length === 0 ? (
         <p class="mt-8 text-(--muted)">{t(locale, 'blog.noPosts')}</p>
       ) : (
-        years.map((year) => (
+        yearGroups.map((group) => (
           <section class="mt-10">
-            <h2 class="text-sm font-medium text-(--muted)">{year}</h2>
+            <h2 class="text-sm font-medium text-(--muted)">{group.year}</h2>
             <div class="mt-2 flex flex-col divide-y divide-(--fg)/8">
-              {byYear.get(year)!.map((post) => <PostCard post={post} locale={locale} />)}
+              {group.posts.map((post) => <PostCard post={post} locale={locale} />)}
             </div>
           </section>
         ))
