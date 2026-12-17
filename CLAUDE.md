@@ -14,6 +14,7 @@ npm run build     # production build into dist/
 npm run preview   # serve the production build
 npm test          # vitest suite (tests/)
 npm run photos    # compress photos-src/ originals -> public/photos/ + src/data/photos.json
+npm run map       # rebuild src/data/map.json (world-atlas -> projected SVG map data for PhotoMap)
 ```
 
 ## Architecture
