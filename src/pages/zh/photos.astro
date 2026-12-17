@@ -8,6 +8,13 @@ import photos from '../../data/photos.json';
 const locale = 'zh' as const;
 const photoEntries = photos as import('../../types').PhotoEntry[];
 const groups = groupPhotosByTrip(photoEntries);
+
+function groupTitle(group: (typeof groups)[number]): string {
+  if (!group.trip) return t(locale, 'photos.misc');
+  const name = group.trip[locale] ?? group.trip.en ?? group.trip.zh;
+  const years = [...new Set(group.photos.map((p) => p.year).filter((y): y is number => !!y))].sort((a, b) => a - b);
+  return years.length > 0 ? `${name} ${years.join('–')}` : name ?? '';
+}
 ---
 
 <Base title={`相册 — 梁铭靖`} description="梁铭靖的摄影作品。" locale={locale}>
@@ -19,9 +26,7 @@ const groups = groupPhotosByTrip(photoEntries);
       ) : (
         groups.map((group) => (
           <section class="mt-10">
-            <h2 class="text-lg font-medium tracking-tight">
-              {group.trip ? (group.trip[locale] ?? group.trip.en ?? group.trip.zh) : t(locale, 'photos.misc')}
-            </h2>
+            <h2 class="text-lg font-medium tracking-tight">{groupTitle(group)}</h2>
             <div class="mt-4">
               <PhotoGrid photos={group.photos} locale={locale} />
             </div>

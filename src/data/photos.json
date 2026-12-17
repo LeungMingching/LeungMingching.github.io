@@ -6,8 +6,15 @@
     "width": 1600,
     "height": 1067,
     "title": {},
-    "location": {},
-    "year": 2025
+    "location": {
+      "en": "Hakodate",
+      "zh": "函馆"
+    },
+    "year": 2025,
+    "trip": {
+      "en": "Hokkaido",
+      "zh": "北海道"
+    }
   },
   {
     "file": "DSC_0140.JPG",
@@ -16,8 +23,15 @@
     "width": 1600,
     "height": 1067,
     "title": {},
-    "location": {},
-    "year": 2025
+    "location": {
+      "en": "Hakodate",
+      "zh": "函馆"
+    },
+    "year": 2025,
+    "trip": {
+      "en": "Hokkaido",
+      "zh": "北海道"
+    }
   },
   {
     "file": "DSC_0180.JPG",
@@ -26,8 +40,15 @@
     "width": 1600,
     "height": 1067,
     "title": {},
-    "location": {},
-    "year": 2025
+    "location": {
+      "en": "Hakodate",
+      "zh": "函馆"
+    },
+    "year": 2025,
+    "trip": {
+      "en": "Hokkaido",
+      "zh": "北海道"
+    }
   },
   {
     "file": "DSC_0502.JPG",
@@ -36,8 +57,15 @@
     "width": 1600,
     "height": 1067,
     "title": {},
-    "location": {},
-    "year": 2025
+    "location": {
+      "en": "Hakodate",
+      "zh": "函馆"
+    },
+    "year": 2025,
+    "trip": {
+      "en": "Hokkaido",
+      "zh": "北海道"
+    }
   },
   {
     "file": "DSC_0793.JPG",
@@ -46,8 +74,15 @@
     "width": 1600,
     "height": 1067,
     "title": {},
-    "location": {},
-    "year": 2025
+    "location": {
+      "en": "Lake Toya",
+      "zh": "洞爷湖"
+    },
+    "year": 2025,
+    "trip": {
+      "en": "Hokkaido",
+      "zh": "北海道"
+    }
   },
   {
     "file": "DSC_1069.JPG",
@@ -56,8 +91,15 @@
     "width": 1067,
     "height": 1600,
     "title": {},
-    "location": {},
-    "year": 2025
+    "location": {
+      "en": "Muroran",
+      "zh": "室兰"
+    },
+    "year": 2025,
+    "trip": {
+      "en": "Hokkaido",
+      "zh": "北海道"
+    }
   },
   {
     "file": "DSC_1289.JPG",
@@ -66,8 +108,15 @@
     "width": 1600,
     "height": 1067,
     "title": {},
-    "location": {},
-    "year": 2025
+    "location": {
+      "en": "Zenibako",
+      "zh": "钱函"
+    },
+    "year": 2025,
+    "trip": {
+      "en": "Hokkaido",
+      "zh": "北海道"
+    }
   },
   {
     "file": "DSC_1301.JPG",
@@ -76,8 +125,15 @@
     "width": 1600,
     "height": 1067,
     "title": {},
-    "location": {},
-    "year": 2025
+    "location": {
+      "en": "Zenibako",
+      "zh": "钱函"
+    },
+    "year": 2025,
+    "trip": {
+      "en": "Hokkaido",
+      "zh": "北海道"
+    }
   },
   {
     "file": "DSC_1310.JPG",
@@ -86,8 +142,15 @@
     "width": 1600,
     "height": 1067,
     "title": {},
-    "location": {},
-    "year": 2025
+    "location": {
+      "en": "Zenibako",
+      "zh": "钱函"
+    },
+    "year": 2025,
+    "trip": {
+      "en": "Hokkaido",
+      "zh": "北海道"
+    }
   },
   {
     "file": "DSC_1426.JPG",
@@ -96,8 +159,15 @@
     "width": 1600,
     "height": 1067,
     "title": {},
-    "location": {},
-    "year": 2025
+    "location": {
+      "en": "Muroran",
+      "zh": "室兰"
+    },
+    "year": 2025,
+    "trip": {
+      "en": "Hokkaido",
+      "zh": "北海道"
+    }
   },
   {
     "file": "DSC_1442.JPG",
@@ -106,8 +176,15 @@
     "width": 1600,
     "height": 1067,
     "title": {},
-    "location": {},
-    "year": 2025
+    "location": {
+      "en": "Muroran",
+      "zh": "室兰"
+    },
+    "year": 2025,
+    "trip": {
+      "en": "Hokkaido",
+      "zh": "北海道"
+    }
   },
   {
     "file": "DSC_1675.JPG",
@@ -116,8 +193,15 @@
     "width": 1600,
     "height": 1067,
     "title": {},
-    "location": {},
-    "year": 2025
+    "location": {
+      "en": "Sapporo",
+      "zh": "札幌"
+    },
+    "year": 2025,
+    "trip": {
+      "en": "Hokkaido",
+      "zh": "北海道"
+    }
   },
   {
     "file": "DSC01296.JPG",
@@ -126,8 +210,15 @@
     "width": 1600,
     "height": 1067,
     "title": {},
-    "location": {},
-    "year": 2024
+    "location": {
+      "en": "Mount Fuji",
+      "zh": "富士山"
+    },
+    "year": 2024,
+    "trip": {
+      "en": "Mount Fuji",
+      "zh": "富士山"
+    }
   },
   {
     "file": "DSC01451.JPG",
@@ -136,8 +227,15 @@
     "width": 1067,
     "height": 1600,
     "title": {},
-    "location": {},
-    "year": 2024
+    "location": {
+      "en": "Mount Fuji",
+      "zh": "富士山"
+    },
+    "year": 2024,
+    "trip": {
+      "en": "Mount Fuji",
+      "zh": "富士山"
+    }
   },
   {
     "file": "DSC01961.JPG",
@@ -146,8 +244,15 @@
     "width": 1067,
     "height": 1600,
     "title": {},
-    "location": {},
-    "year": 2024
+    "location": {
+      "en": "Kyoto",
+      "zh": "京都"
+    },
+    "year": 2024,
+    "trip": {
+      "en": "Kyoto",
+      "zh": "京都"
+    }
   },
   {
     "file": "DSC02000.JPG",
@@ -156,8 +261,15 @@
     "width": 1600,
     "height": 1067,
     "title": {},
-    "location": {},
-    "year": 2024
+    "location": {
+      "en": "Kyoto",
+      "zh": "京都"
+    },
+    "year": 2024,
+    "trip": {
+      "en": "Kyoto",
+      "zh": "京都"
+    }
   },
   {
     "file": "DSCF2949.JPG",
@@ -166,7 +278,14 @@
     "width": 1600,
     "height": 1067,
     "title": {},
-    "location": {},
-    "year": 2023
+    "location": {
+      "en": "Maldives",
+      "zh": "马尔代夫"
+    },
+    "year": 2023,
+    "trip": {
+      "en": "Maldives",
+      "zh": "马尔代夫"
+    }
   }
 ]
