@@ -1,17 +1,33 @@
 ---
 import Base from '../layouts/Base.astro';
 import PhotoGrid from '../components/PhotoGrid.astro';
+import { groupPhotosByTrip } from '../lib/photos';
 import { t } from '../i18n/utils';
 import photos from '../data/photos.json';
 
+const locale = 'en' as const;
 const photoEntries = photos as import('../types').PhotoEntry[];
+const groups = groupPhotosByTrip(photoEntries);
 ---
 
-<Base title={`Photos — Mingjing Liang`} description="Photography by Mingjing Liang." locale="en">
+<Base title={`Photos — Mingjing Liang`} description="Photography by Mingjing Liang." locale={locale}>
   <main class="py-12">
-    <h1 class="text-4xl font-medium tracking-tight">{t('en', 'photos.title')}</h1>
-    <div class="mt-8">
-      <PhotoGrid photos={photoEntries} locale="en" />
-    </div>
+    <h1 class="text-4xl font-medium tracking-tight">{t(locale, 'photos.title')}</h1>
+    {
+      photoEntries.length === 0 ? (
+        <p class="py-16 text-center text-(--muted)">{t(locale, 'photos.empty')}</p>
+      ) : (
+        groups.map((group) => (
+          <section class="mt-10">
+            <h2 class="text-lg font-medium tracking-tight">
+              {group.trip ? (group.trip[locale] ?? group.trip.en ?? group.trip.zh) : t(locale, 'photos.misc')}
+            </h2>
+            <div class="mt-4">
+              <PhotoGrid photos={group.photos} locale={locale} />
+            </div>
+          </section>
+        ))
+      )
+    }
   </main>
 </Base>

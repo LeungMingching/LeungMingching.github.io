@@ -71,6 +71,20 @@ describe('buildPhotos', () => {
     warn.mockRestore();
   });
 
+  it('passes through an optional bilingual trip and omits the key when absent', async () => {
+    await makeSourceImage('trip.jpg', 800, 600);
+    await makeSourceImage('notrip.jpg', 800, 600);
+    await writeFile(
+      captionsFile,
+      JSON.stringify([
+        { file: 'trip.jpg', title: { en: 'T' }, location: {}, trip: { en: 'West Sichuan', zh: '川西' } },
+      ]),
+    );
+    const entries = await buildPhotos({ srcDir, captionsFile, webDir, thumbDir, dataFile });
+    expect(entries.find((e) => e.file === 'trip.jpg')).toMatchObject({ trip: { en: 'West Sichuan', zh: '川西' } });
+    expect(entries.find((e) => e.file === 'notrip.jpg')).not.toHaveProperty('trip');
+  });
+
   it('orders captioned photos by caption order asc, then uncaptioned by filename; dangling captions never appear', async () => {
     await makeSourceImage('alpha.jpg', 800, 600);
     await makeSourceImage('beta.jpg', 800, 600);

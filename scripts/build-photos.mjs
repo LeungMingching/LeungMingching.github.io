@@ -73,6 +73,7 @@ export async function buildPhotos({ srcDir, captionsFile, webDir, thumbDir, data
       title: Bilingual(caption?.title),
       location: Bilingual(caption?.location),
       ...(caption?.year ? { year: caption.year } : {}),
+      ...(caption?.trip ? { trip: caption.trip } : {}),
       _order: caption?.order,
     });
   }

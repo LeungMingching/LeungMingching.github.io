@@ -9,4 +9,5 @@ export interface PhotoEntry {
   title: Bilingual;
   location: Bilingual;
   year?: number;
+  trip?: Bilingual;
 }
