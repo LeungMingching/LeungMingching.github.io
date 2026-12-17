@@ -53,6 +53,8 @@ const featuredProjects = featured as {
   title: Bilingual;
   period: string;
   image: string;
+  width: number;
+  height: number;
   summary: Bilingual;
 }[];
 ---
@@ -76,7 +78,7 @@ const featuredProjects = featured as {
   <h2 class="text-sm font-medium text-(--muted)">{t(locale, 'home.featuredWork')}</h2>
   <div class="mt-8 flex flex-col gap-14">
     {featuredProjects.map((project) => (
-      <FeaturedProject title={project.title} period={project.period} image={project.image} summary={project.summary} locale={locale} />
+      <FeaturedProject title={project.title} period={project.period} image={project.image} width={project.width} height={project.height} summary={project.summary} locale={locale} />
     ))}
   </div>
 </section>

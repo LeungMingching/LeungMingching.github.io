@@ -5,11 +5,13 @@ interface Props {
   title: Bilingual;
   period: string;
   image: string;
+  width: number;
+  height: number;
   summary: Bilingual;
   locale: import('../i18n/config').Locale;
 }
 
-const { title, period, image, summary, locale } = Astro.props;
+const { title, period, image, width, height, summary, locale } = Astro.props;
 const pick = (text: Bilingual) => text[locale] ?? text.en ?? text.zh ?? '';
 ---
 
@@ -18,8 +20,8 @@ const pick = (text: Bilingual) => text[locale] ?? text.en ?? text.zh ?? '';
     <img
       src={image}
       alt=""
-      width="1200"
-      height="750"
+      width={width}
+      height={height}
       loading="lazy"
       class="w-full rounded-xl bg-(--fg)/5 p-2"
     />
