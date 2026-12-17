@@ -44,6 +44,35 @@
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
+
+  /*
+   * Mosaic grid (src/lib/mosaic.ts MOSAIC_DESKTOP / MOSAIC_MOBILE). Percent
+   * units keep spans solved at build time exact at every width within a
+   * regime — changing a value here REQUIRES the matching change in
+   * mosaic.ts (columns, gapPct, rowUnitPct, both regimes).
+   */
+  .mosaic-grid {
+    display: grid;
+    grid-auto-flow: row dense;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: 4cqw;
+    gap: 1.2cqw;
+  }
+  .mosaic-tile {
+    grid-column: span var(--csm);
+    grid-row: span var(--rsm);
+  }
+  @media (min-width: 40rem) {
+    .mosaic-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-auto-rows: 2cqw;
+      gap: 0.6cqw;
+    }
+    .mosaic-tile {
+      grid-column: span var(--csd);
+      grid-row: span var(--rsd);
+    }
+  }
 }
 
 @media print {

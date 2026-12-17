@@ -1,0 +1,41 @@
+---
+import type { PhotoEntry } from '../types';
+
+interface Props {
+  photos: PhotoEntry[];
+  captions: string[];
+}
+
+const { photos, captions } = Astro.props;
+---
+
+<dialog
+  class="lightbox m-auto max-h-[95vh] max-w-[95vw] bg-transparent p-0 [&::backdrop]:bg-black/80"
+  data-lightbox
+>
+  <button type="button" class="block cursor-zoom-out" data-lightbox-close>
+    <img data-lightbox-img class="max-h-[92vh] max-w-[95vw] rounded-lg" alt="" />
+    <p data-lightbox-caption class="mt-3 text-center text-sm text-white/90"></p>
+  </button>
+</dialog>
+<script define:vars={{ items: photos.map((photo, i) => ({ web: photo.web, caption: captions[i] ?? '' })) }}>
+  const grid = document.currentScript.closest('[data-photogrid]');
+  const dialog = grid.querySelector('[data-lightbox]');
+  const img = dialog.querySelector('[data-lightbox-img]');
+  const caption = dialog.querySelector('[data-lightbox-caption]');
+  grid.querySelectorAll('[data-lightbox-trigger]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const item = items[Number(button.getAttribute('data-lightbox-trigger'))];
+      if (!item) return;
+      img.src = item.web;
+      img.alt = item.caption || 'View photo';
+      caption.textContent = item.caption || '';
+      dialog.showModal();
+    });
+  });
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog || event.target.hasAttribute('data-lightbox-close')) {
+      dialog.close();
+    }
+  });
+</script>
