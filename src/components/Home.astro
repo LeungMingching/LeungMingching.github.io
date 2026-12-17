@@ -26,6 +26,13 @@ const timeline: { period: string; org: Bilingual; role: Bilingual }[] = [
   { period: '2016.09 – 2019.07', org: { en: 'Sichuan University, Chengdu', zh: '四川大学' }, role: { en: 'B.Eng. in Mechanical Engineering', zh: '机械工程学士' } },
 ];
 
+// Keep in sync with src/content/cv/en.md (Publications).
+const paper = {
+  venue: 'ISoIRS 2024',
+  title: 'Planning in Autonomous Driving Using Imitation Learning With Research on Data Aggregation',
+  href: 'https://ieeexplore.ieee.org/document/10649698',
+};
+
 const name: Record<Locale, string> = { en: 'Mingjing Liang', zh: '梁铭靖' };
 
 const bio: Record<Locale, string> = {
@@ -89,6 +96,33 @@ const featuredProjects = featured as {
     <a href={getLocalizedPath('/cv', locale)} class="mt-4 inline-block text-sm text-(--accent) transition-opacity hover:opacity-80">
       {t(locale, 'home.fullCv')}
     </a>
+  </div>
+</section>
+
+<section class="pt-20">
+  <h2 class="text-sm font-medium text-(--muted)">{t(locale, 'home.publications')}</h2>
+  <div class="mt-6 max-w-prose">
+    <ul class="flex flex-col divide-y divide-(--fg)/8">
+      <li class="py-3">
+        <p class="text-xs tabular-nums text-(--muted)">{paper.venue}</p>
+        <a
+          href={paper.href}
+          target="_blank"
+          rel="noopener"
+          class="mt-0.5 block text-sm font-medium transition-colors hover:text-(--accent)"
+        >
+          {paper.title}
+        </a>
+      </li>
+      <li class="py-3">
+        <a
+          href={getLocalizedPath('/cv', locale)}
+          class="text-sm text-(--muted) transition-colors hover:text-(--fg)"
+        >
+          {t(locale, 'home.patentsLine')}
+        </a>
+      </li>
+    </ul>
   </div>
 </section>
 
