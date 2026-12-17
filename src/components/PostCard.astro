@@ -12,15 +12,27 @@ const { post, locale } = Astro.props;
 ---
 
 <article class="group py-5 first:pt-0">
-  <a href={`/blog/${post.id}`} class="text-(--fg)">
-    <h3 class="text-lg font-medium tracking-tight group-hover:text-(--accent)">
-      {post.data.title}
-    </h3>
+  <a href={`/blog/${post.id}`} class="flex items-start gap-4 text-(--fg)">
+    {post.data.cover && (
+      <img
+        src={post.data.cover}
+        alt=""
+        width="300"
+        height="169"
+        loading="lazy"
+        class="aspect-video w-[150px] shrink-0 rounded-lg object-cover"
+      />
+    )}
+    <div>
+      <h3 class="text-lg font-medium tracking-tight group-hover:text-(--accent)">
+        {post.data.title}
+      </h3>
+      <p class="mt-1 flex items-center gap-3 text-xs tabular-nums text-(--muted)">
+        <time datetime={post.data.pubDate.toISOString()}>
+          {post.data.pubDate.toLocaleDateString(locale === 'zh' ? 'zh-CN' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+        </time>
+        {post.data.lang === 'zh' && <span class="rounded border border-current px-1 py-px">中文</span>}
+      </p>
+    </div>
   </a>
-  <p class="mt-1 flex items-center gap-3 text-xs tabular-nums text-(--muted)">
-    <time datetime={post.data.pubDate.toISOString()}>
-      {post.data.pubDate.toLocaleDateString(locale === 'zh' ? 'zh-CN' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
-    </time>
-    {post.data.lang === 'zh' && <span class="rounded border border-current px-1 py-px">中文</span>}
-  </p>
 </article>

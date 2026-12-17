@@ -1,6 +1,7 @@
 ---
 title: Pi 0
 description: π0 是 Physical Intelligence 发布的通用机器人操作基础模型(VLA)——PaliGemma 骨干 + Action Expert,用 Flow Matching 生成连续动作块。
+cover: /images/pi0/pi0-fig3-architecture.png
 pubDate: 2026-09-16
 tags: [embodied-ai, imitation-learning]
 lang: zh
