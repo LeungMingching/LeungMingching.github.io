@@ -73,6 +73,22 @@
       grid-row: span var(--rsd);
     }
   }
+
+  /* Map dot <-> photo linkage (PhotoMap.astro + PhotoGrid.astro) */
+  .map-dot {
+    transform: translate(-50%, -50%);
+    transition: transform 0.2s;
+  }
+  .map-dot.is-hot {
+    transform: translate(-50%, -50%) scale(1.6);
+  }
+  [data-photogrid] button[data-location] {
+    transition: opacity 0.2s, filter 0.2s;
+  }
+  [data-photogrid].is-dimming button[data-location]:not(.is-lit) {
+    opacity: 0.35;
+    filter: saturate(0.4);
+  }
 }
 
 @media print {

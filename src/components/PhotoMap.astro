@@ -1,0 +1,121 @@
+---
+import { t } from '../i18n/utils';
+import type { Locale } from '../i18n/config';
+import type { PhotoEntry } from '../types';
+import map from '../data/map.json';
+
+interface Props {
+  photos: PhotoEntry[];
+  locale: Locale;
+}
+
+const { photos, locale } = Astro.props;
+const { vb, japanPath, inset, dots } = map;
+
+// Exact-match join on location.en; dots without photos stay hidden.
+const counts = new Map<string, number>();
+for (const photo of photos) {
+  const en = photo.location?.en;
+  if (en) counts.set(en, (counts.get(en) ?? 0) + 1);
+}
+const shown = [...dots, ...inset.dots].filter((d) => (counts.get(d.en) ?? 0) > 0);
+const nameOf = (d: { en: string; zh?: string }) => (locale === 'zh' ? d.zh : d.en) ?? d.en;
+---
+
+{
+  shown.length > 0 && (
+    <section class="mt-10" data-photomap aria-label={t(locale, 'photos.title')}>
+      {/* Fixed CSS height: the full-archipelago viewBox is ~1.18:1 tall, so a
+          width-fitting SVG would tower over the page (~1600px at max-w-5xl). */}
+      <div class="relative mx-auto w-fit">
+        <svg viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} class="h-[320px] w-auto" aria-hidden="true">
+          <path
+            d={japanPath}
+            class="fill-(--fg)/5 stroke-(--muted)"
+            stroke-width="1"
+            vector-effect="non-scaling-stroke"
+          />
+          <circle cx={inset.cx} cy={inset.cy} r={inset.r} class="stroke-(--muted)" fill="none" />
+          {dots
+            .filter((d) => d.ax !== undefined && counts.get(d.en)! > 0)
+            .map((d) => (
+              <line
+                x1={d.x}
+                y1={d.y}
+                x2={d.ax}
+                y2={d.ay}
+                class="stroke-(--muted)/60"
+                stroke-width="1"
+                vector-effect="non-scaling-stroke"
+              />
+            ))}
+        </svg>
+        {shown.map((d) => {
+          const name = nameOf(d);
+          const n = counts.get(d.en) ?? 0;
+          return (
+            <button
+              type="button"
+              class="map-dot group absolute z-10 flex h-6 w-6 cursor-pointer items-center justify-center"
+              style={`left:${((d.x - vb.x) / vb.w) * 100}%; top:${((d.y - vb.y) / vb.h) * 100}%`}
+              data-location={d.en}
+              aria-label={`${name} · ${n}`}
+            >
+              <span class="block h-2.5 w-2.5 rounded-full bg-(--accent)" />
+              <span class="pointer-events-none invisible absolute top-full left-1/2 z-20 mt-1 -translate-x-1/2 rounded-md border border-(--fg)/10 bg-(--bg) px-2 py-1 text-xs whitespace-nowrap text-(--fg) group-hover:visible group-focus-visible:visible">
+                {name} · {n}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  )
+}
+
+<script>
+  // Dot <-> photo linkage. Silent no-op on pages without a map (e.g. the
+  // homepage photo strip renders PhotoGrid without PhotoMap).
+  const section = document.querySelector('[data-photomap]');
+  if (section) {
+    const dots = [...section.querySelectorAll('.map-dot')];
+    const grids = [...document.querySelectorAll('[data-photogrid]')];
+    const tilesFor = (en) =>
+      grids.flatMap((g) => [...g.querySelectorAll(`button[data-location="${en}"]`)]);
+
+    for (const dot of dots) {
+      const en = dot.getAttribute('data-location');
+      const tiles = tilesFor(en);
+      const light = () => {
+        grids.forEach((g) => g.classList.add('is-dimming'));
+        tiles.forEach((tile) => tile.classList.add('is-lit'));
+      };
+      const dim = () => {
+        grids.forEach((g) => g.classList.remove('is-dimming'));
+        tiles.forEach((tile) => tile.classList.remove('is-lit'));
+      };
+      dot.addEventListener('mouseenter', light);
+      dot.addEventListener('focus', light);
+      dot.addEventListener('mouseleave', dim);
+      dot.addEventListener('blur', dim);
+      dot.addEventListener('click', () => {
+        const first = tiles[0];
+        if (!first) return;
+        first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        light();
+        setTimeout(dim, 1200);
+      });
+    }
+
+    // Reverse linkage: hovering a photo lights up its dot.
+    for (const grid of grids) {
+      for (const tile of grid.querySelectorAll('button[data-location]')) {
+        const en = tile.getAttribute('data-location');
+        const dot = section.querySelector(`.map-dot[data-location="${en}"]`);
+        if (!dot) continue;
+        tile.addEventListener('mouseenter', () => dot.classList.add('is-hot'));
+        tile.addEventListener('mouseleave', () => dot.classList.remove('is-hot'));
+      }
+    }
+  }
+</script>

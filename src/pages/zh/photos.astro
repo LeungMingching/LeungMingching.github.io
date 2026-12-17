@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PhotoGrid from '../../components/PhotoGrid.astro';
+import PhotoMap from '../../components/PhotoMap.astro';
 import { groupPhotosByTrip } from '../../lib/photos';
 import { t } from '../../i18n/utils';
 import photos from '../../data/photos.json';
@@ -20,6 +21,7 @@ function groupTitle(group: (typeof groups)[number]): string {
 <Base title={`相册 — 梁铭靖`} description="梁铭靖的摄影作品。" locale={locale}>
   <main class="py-12">
     <h1 class="text-4xl font-medium tracking-tight">{t(locale, 'photos.title')}</h1>
+    {photoEntries.length > 0 && <PhotoMap photos={photoEntries} locale={locale} />}
     {
       photoEntries.length === 0 ? (
         <p class="py-16 text-center text-(--muted)">{t(locale, 'photos.empty')}</p>

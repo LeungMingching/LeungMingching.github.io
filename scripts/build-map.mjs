@@ -5,6 +5,63 @@ import { feature as topoFeature } from 'topojson-client';
 
 const INSET_RADIUS_RATIO = 0.09; // inset circle radius as a share of map width
 
+/**
+ * Minimum separation between in-frame dots, in viewBox units. PhotoMap renders
+ * the SVG at a fixed 320px CSS height, so 1 vb unit ≈ 320/vb.h px; 92 units on
+ * the real map (h≈1230) ≈ 24px — two dots above this threshold have overlapping
+ * 24px hit areas (and near-coincident ones, like Zenibako vs Hokkaido
+ * University, would be fully covered and untappable). Update the h-[320px]
+ * class in PhotoMap.astro if you change this coupling.
+ */
+const SPREAD_MIN_UNITS = 92;
+
+/**
+ * Deterministic spider/spreader: dots closer than SPREAD_MIN_UNITS move onto a
+ * ring around their cluster's centroid (evenly spaced, ordered by each dot's
+ * true bearing) so every dot stays tappable; `ax`/`ay` keep the true projected
+ * position for the leader line the component draws. Singleton clusters are
+ * left untouched. Cartographically standard for label/dot collisions.
+ */
+function spreadDots(dots) {
+  const n = dots.length;
+  const parent = [...Array(n).keys()];
+  const find = (i) => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+  const union = (i, j) => {
+    parent[find(i)] = find(j);
+  };
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      if (Math.hypot(dots[i].x - dots[j].x, dots[i].y - dots[j].y) < SPREAD_MIN_UNITS) union(i, j);
+    }
+  }
+  const byRoot = new Map();
+  dots.forEach((_, i) => {
+    const root = find(i);
+    (byRoot.get(root) ?? byRoot.set(root, []).get(root)).push(i);
+  });
+  for (const members of byRoot.values()) {
+    if (members.length < 2) continue;
+    const group = members.map((i) => dots[i]);
+    const cx = group.reduce((s, d) => s + d.x, 0) / group.length;
+    const cy = group.reduce((s, d) => s + d.y, 0) / group.length;
+    const trueRadius = Math.max(...group.map((d) => Math.hypot(d.x - cx, d.y - cy)));
+    const ringR = Math.max(SPREAD_MIN_UNITS / 2, trueRadius + SPREAD_MIN_UNITS * 0.15);
+    const sorted = [...group].sort(
+      (a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx),
+    );
+    const base = Math.atan2(sorted[0].y - cy, sorted[0].x - cx);
+    sorted.forEach((d, i) => {
+      // Even spacing in true-bearing order: consecutive gaps are exactly
+      // 2π/n, so chord length ≥ ringR and no seam collision can occur.
+      const angle = base + (2 * Math.PI * i) / sorted.length;
+      d.ax = d.x;
+      d.ay = d.y;
+      d.x = cx + ringR * Math.cos(angle);
+      d.y = cy + ringR * Math.sin(angle);
+    });
+  }
+}
+
 function inside(point, vb) {
   return (
     point &&
@@ -43,6 +100,7 @@ export function buildMapData({ countries, locations, width = 1000 }) {
     if (inside(point, vb)) dots.push({ en: loc.en, zh: loc.zh, x: point[0], y: point[1] });
     else offFrame.push(loc);
   }
+  spreadDots(dots);
 
   const r = vb.w * INSET_RADIUS_RATIO;
   const inset = { cx: vb.x + vb.w - 1.8 * r, cy: vb.y + vb.h - 1.8 * r, r, dots: [] };

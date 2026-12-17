@@ -44,6 +44,7 @@ const countries = {
 
 const locations = [
   { en: 'Hakodate', zh: '函馆', lat: 41.7681, lng: 140.7288 }, // inside the Japan triangle
+  { en: 'Closetown', zh: '近镇', lat: 41.0, lng: 140.0 }, // inside, ~1.06° from Hakodate → spreads apart
   { en: 'Maldives', zh: '马尔代夫', lat: 3.2028, lng: 73.2207 }, // outside → inset
   { en: 'Nowhere', zh: '无处', lat: 0, lng: 0 }, // outside and not Maldives → warn + skip
 ];
@@ -67,6 +68,22 @@ describe('buildMapData', () => {
     expect(hakodate.x).toBeLessThanOrEqual(map.vb.x + map.vb.w);
     expect(hakodate.y).toBeGreaterThanOrEqual(map.vb.y);
     expect(hakodate.y).toBeLessThanOrEqual(map.vb.y + map.vb.h);
+  });
+
+  it('spreads near-coincident in-frame dots apart, keeping true positions as anchors', () => {
+    const map = buildMapData({ countries, locations, width: 1000 });
+    const hakodate = map.dots.find((d: { en: string }) => d.en === 'Hakodate');
+    const closetown = map.dots.find((d: { en: string }) => d.en === 'Closetown');
+    expect(hakodate.ax).toBeDefined();
+    expect(closetown.ax).toBeDefined();
+    // anchors hold the true geographic positions (still inside the frame)
+    for (const d of [hakodate, closetown]) {
+      expect(d.ax).toBeGreaterThanOrEqual(map.vb.x);
+      expect(d.ay).toBeGreaterThanOrEqual(map.vb.y);
+    }
+    // displaced pixel positions are at least ~24px apart at the 320px render height
+    const sep = Math.hypot(hakodate.x - closetown.x, hakodate.y - closetown.y);
+    expect(sep).toBeGreaterThanOrEqual(90);
   });
 
   it('routes out-of-frame locations into the inset circle and warns once about the rest', () => {
